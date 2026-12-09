@@ -62,6 +62,7 @@ consequence, and lays the mismatch with the mockup out without judging it:
    RST.
 2. ParatextData's `Commit` discards an observer's uncommitted changes. Observers can't edit, and
    naming is hidden for them.
-3. The Send/Receive write gate. CLAUDE.md already requires it for every new write.
+3. The Send/Receive write gate. CLAUDE.md already requires it for every new write, even though its
+   coverage test doesn't see writes made through Mercurial.
 4. Restoring the whole project, localized version names with `<vern>` markup, and the backend
    living in the private Studio patch. Moot once the RST cut the nice-to-have, or easy to discover.

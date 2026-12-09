@@ -47,11 +47,17 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    can't dispatch agents, do both investigations yourself.
 4. **Verify before you write.** Re-check against the code every finding that goes in a message.
    Before calling anything infeasible or expensive, read the Paratext 10 code path it would touch,
-   and look for one query that answers it for the whole history or project.
+   and look for one query that answers it for the whole history or project. For every operation
+   the PRD adds that changes project data (restore, delete, overwrite, merge), trace what it does
+   when its target didn't exist then, was added since, or was deleted since. Check what the PRD's
+   design would do in each case; a design that silently loses data is a technical concern.
 5. **Size it.** Split the must-haves into pieces and find comparable merged PRs:
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/calibrate_prs.py" list|measure|authors <cache-dir> …`
    (run `--help`). Each piece's estimate sits between its comparables' shared days and active days.
-   Add ramp-up when the implementer is new to Paratext 10.
+   Comparables already include their own tests and review rounds, so add only a small integration
+   and fixes allowance on top. Give a most-likely total as well as the range; adding every piece's
+   low and high ends gives the extreme span, not the expectation. Size items whose must-have
+   status is unclear separately, as add-ons. Add ramp-up when the implementer is new to Paratext 10.
 6. **Write the notes file** (`<notes-dir>/<SHAPE-KEY>-notes.md`):
    - evidence with file:line;
    - estimates per piece, and per PRD change (the RICE effort the second review needs);
@@ -103,7 +109,8 @@ a PRD's "Rabbit holes" section, under the header
 A row belongs here when all three hold:
 
 1. a capable implementer could miss it, given the PRD and the repo's own docs (CLAUDE.md, the
-   standards);
+   standards). A rule those docs already state fails this test, even when no tool would catch a
+   violation;
 2. missing it costs real time or breaks something;
 3. the review found a concrete approach.
 

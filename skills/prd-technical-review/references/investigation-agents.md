@@ -31,7 +31,9 @@ the user.
 > Investigate: <the behaviors each must-have depends on: what data exists, how it is computed,
 > permission checks, what gets written, error handling, anything localized or stored>. Note the
 > cost of anything expensive (per-item process calls, whole-file reads) and any comments in the
-> code about performance or known defects.
+> code about performance or known defects. For every operation that changes project data, report
+> what it does when its target didn't exist at the chosen point, was added since, or was deleted
+> since, and cite any tests that pin that behavior.
 >
 > Then check each of these PRD claims about Paratext 9 against the code, with a verdict
 > (Confirmed / Partly / Refuted) and evidence: <claims>.
