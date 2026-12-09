@@ -114,6 +114,10 @@ A row belongs here when all three hold:
 2. missing it costs real time or breaks something;
 3. the review found a concrete approach.
 
+When a row depends on a design question the RST message raises, it goes in the notes until the
+RST decides. Order the rows by what missing them would cost, most costly first. A typical review
+has 3 to 7 rows; the rest stay in the notes.
+
 Write "Why it's risky" as a plain statement a person grasps at once. Put the anchors in
 "Approach": file names, symbols, and the existing feature that already solves the same problem.
 
