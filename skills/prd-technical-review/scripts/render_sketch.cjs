@@ -4,11 +4,14 @@
 // Needs Playwright with Chromium; paranext-core's node_modules has both. Unpack the downloaded
 // .zip first (extract_artifact.py --unzip), then:
 //
-//   NODE_PATH=<paranext-core>/node_modules node render_sketch.cjs <unpacked-site-dir> <out-dir>
+//   NODE_PATH=<paranext-core>/node_modules node render_sketch.cjs <unpacked-site-dir> <out-dir> [--set <select-id>=<value> ...]
 //
-// It serves the folder on a local port, opens the page's "Try it in Paratext 10" tab and saves one
-// PNG per entry in its "Look at" list. Pages from other generators may not have those controls; it
-// then saves a screenshot of each tab instead.
+// It serves the folder on a local port, opens the page's "Try it in Paratext 10" tab, and saves one
+// PNG per entry in its "Look at" list. Controls are found by what they do, not by id, because the
+// page generator renames them between versions. It prints the other pickers it finds (role, layout
+// mode, design options) with their values; rerun with --set to render the screens for another
+// role or mode, e.g. --set rolePick=translator. Pages without a "Look at" list get one screenshot
+// per tab instead.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -17,9 +20,31 @@ const { chromium } = require('playwright');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/markdown' };
 
+function parseArgs(argv) {
+  const positional = [];
+  const sets = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--set') sets.push(argv[(i += 1)]);
+    else positional.push(argv[i]);
+  }
+  return { siteDir: positional[0], outDir: positional[1], sets: sets.map((s) => s.split('=')) };
+}
+
+// The pickers above the sketch, each with its label text and options.
+async function pickers(page) {
+  return page.$$eval('select', (selects) => selects.map((s) => {
+    const label = (s.id && document.querySelector(`label[for="${s.id}"]`)) || s.closest('label') || s.previousElementSibling;
+    return {
+      id: s.id,
+      label: ((label && label.textContent) || s.getAttribute('aria-label') || '').trim(),
+      options: [...s.options].map((o) => [o.value, o.textContent.trim()]),
+    };
+  }));
+}
+
 async function main() {
-  const [siteDir, outDir] = process.argv.slice(2);
-  if (!siteDir || !outDir) throw new Error('usage: render_sketch.cjs <unpacked-site-dir> <out-dir>');
+  const { siteDir, outDir, sets } = parseArgs(process.argv.slice(2));
+  if (!siteDir || !outDir) throw new Error('usage: render_sketch.cjs <unpacked-site-dir> <out-dir> [--set id=value ...]');
   const root = path.resolve(siteDir);
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -39,18 +64,15 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
     await page.goto(`${base}/index.html`);
-    if (await page.$('#tab-try')) {
-      await page.click('#tab-try');
+    const tryTab = page.locator('[role="tab"]', { hasText: /try it/i }).first();
+    if (await tryTab.count()) {
+      await tryTab.click();
+      await page.waitForSelector('iframe[src*="sketch"]', { timeout: 30000 });
       await page.waitForTimeout(5000); // the sketch iframe boots the real App Shell
-      const views = await page.$$eval('#viewpick option', (os) => os.map((o) => [o.value, o.textContent]));
-      for (const [value, label] of views) {
-        await page.selectOption('#viewpick', value);
-        await page.waitForTimeout(1500);
-        const target = path.join(outDir, `${value}.png`);
-        await (await page.$('#appframe')).screenshot({ path: target });
-        console.log(`${label}: ${target}`);
-      }
-    } else {
+    }
+    const all = await pickers(page);
+    const viewPicker = all.find((p) => /look at/i.test(p.label)) || all.find((p) => p.options.some(([v]) => v === 'whole'));
+    if (!viewPicker) {
       const tabs = await page.$$('[role="tab"]');
       for (let i = 0; i < Math.max(1, tabs.length); i += 1) {
         if (tabs[i]) await tabs[i].click();
@@ -59,6 +81,23 @@ async function main() {
         await page.screenshot({ path: target, fullPage: true });
         console.log(target);
       }
+      return;
+    }
+    for (const p of all) {
+      if (p.id && p !== viewPicker) console.log(`picker #${p.id} "${p.label}": ${p.options.map(([v]) => v).join(', ')}`);
+    }
+    for (const [id, value] of sets) {
+      await page.selectOption(`#${id}`, value);
+      await page.waitForTimeout(1500);
+    }
+    const prefix = sets.map(([, v]) => `${v}-`).join('');
+    const frame = page.locator('iframe[src*="sketch"]').first();
+    for (const [value, label] of viewPicker.options) {
+      await page.selectOption(viewPicker.id ? `#${viewPicker.id}` : 'select', value);
+      await page.waitForTimeout(1500);
+      const target = path.join(outDir, `${prefix}${value}.png`);
+      await frame.screenshot({ path: target });
+      console.log(`${label}: ${target}`);
     }
   } finally {
     await browser.close();

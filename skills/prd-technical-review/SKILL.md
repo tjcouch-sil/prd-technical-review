@@ -37,6 +37,9 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <notes-dir>/extracted --unzip`.
    For a .zip, render the Paratext 10 mockup and look at every screen:
    `NODE_PATH=<paranext-core>/node_modules node "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/render_sketch.cjs" <notes-dir>/extracted/site <notes-dir>/shots`.
+   It lists the sketch's other pickers (role, layout mode); rerun with `--set <id>=<value>` for the
+   screens that differ by role or mode. If the user's Downloads folder has a newer download of the
+   same PRD, review that version and say so.
    Read the Jira item (appetite, build cycle) and every Jira ticket the PRD cites.
 2. **Set up the code.** Find the sibling checkouts: paranext-core, paratext-10-studio,
    paratext-bible-internal-extensions, paratext-bible-extensions, and Paratext for Paratext 9.
