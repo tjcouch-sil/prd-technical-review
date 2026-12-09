@@ -3,13 +3,17 @@
 A Claude Code plugin for the Paratext 10 Tech Lead's review of a shaped PRD (a `SHAPE` bet). It
 answers three questions for the Roadmap Shaping Team: does the work fit its appetite, what is
 technically infeasible or exceptionally hard, and what is too unclear to build. It drafts a short
-message for the team and keeps the evidence in a notes file for the second review in cooldown.
+message for the team and a rabbit-holes table for the implementers, and keeps each round of the
+review (PRD snapshot, notes, messages) in its own folder with a tracker of every item raised.
 
 - `skills/prd-technical-review/SKILL.md`: the workflow and the shape of the message
 - `skills/prd-technical-review/references/investigation-agents.md`: prompts for the two
   read-only investigation agents (Paratext 9 source, Paratext 10 repos)
 - `skills/prd-technical-review/scripts/extract_artifact.py`: pulls the PRD text out of a
-  downloaded artifact (.html or .zip), and searches the design sketch
+  downloaded artifact (.html or .zip), unpacks the design sketch, and searches it
+- `skills/prd-technical-review/scripts/render_sketch.cjs`: screenshots every screen of the
+  design sketch (needs Playwright, which paranext-core has)
+- `skills/prd-technical-review/references/examples.md`: sample items, and what was left out and why
 - `skills/prd-technical-review/scripts/calibrate_prs.py`: measures how long comparable merged
   PRs took (active days and shared days) to calibrate the size estimate
 
