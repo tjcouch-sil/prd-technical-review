@@ -82,7 +82,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - **When a question depends on behavior or exact layout,** drive the live sketch with
      Playwright the same way: click, type, open menus, read the DOM and computed styles inside
      the sketch frame.
-   - **Snapshot the Jira item** into `jira.md`, and read every ticket the PRD cites.
+   - **Snapshot the Jira item** into `jira.md`, and read every ticket the PRD cites. Take the
+     appetite from the PRD version under review (its header). The Jira item may already reflect a
+     newer version of the PRD: if its appetite or scope disagrees with the PRD you're reviewing,
+     say so and ask the user which applies. Don't adopt the Jira value.
 2. **Set up the code.** Find the sibling checkouts: paranext-core, paratext-10-studio,
    paratext-bible-internal-extensions, paratext-bible-extensions, and Paratext for Paratext 9.
    `git fetch` each, and read `origin/<default>` only. Take the Paratext 9 ref from
