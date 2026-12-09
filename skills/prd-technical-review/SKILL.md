@@ -7,55 +7,66 @@ description: Use when a tech lead reviews a shaped Paratext 10 PRD (a SHAPE Jira
 
 ## Overview
 
-The review answers three questions for the Roadmap Shaping Team (RST), and nothing else:
+The review answers three questions for the Roadmap Shaping Team (RST):
 
 1. **Size:** does the work fit the appetite?
 2. **Feasibility:** what is technically infeasible or exceptionally hard, so the design can change?
 3. **Clarity:** what is too unclear for an implementer to know what to build?
 
-Explore the code deeply enough to answer those. Everything else you learn goes in your notes,
-not the message.
+It also produces a short side note for the implementers: the tricky spots found along the way,
+with suggestions. Explore the code deeply enough to answer all of this. Everything else you learn
+goes in the notes file.
 
 ## Inputs
 
-Ask for anything missing: the PRD link, the SHAPE Jira key, which review this is (first, or
-second in cooldown), and who will build it (an APM learning Paratext 10, or an experienced
-developer; how many; how many days a week). If unknown, assume one implementer at 2 days a week
-and say so.
+Ask for anything missing:
+
+1. the PRD link;
+2. the SHAPE Jira key;
+3. which review this is (first, or second in cooldown);
+4. who will build it (experience with Paratext 10, how many people, days a week);
+5. where to keep notes (suggest `review-notes/<SHAPE-KEY>/` beside the code checkouts).
+
+If the user doesn't know who builds it, assume one implementer at 2 days a week and say so.
 
 ## Workflow
 
-1. **Get the PRD text.** Read the artifact with the Artifact tool. If it is in another
-   organization, ask the user to download it as **HTML or .zip, not .md** (the .md export is
-   nearly empty because these pages build their text in JavaScript), then run
-   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <notes-dir>/extracted --grep "<UI text>"`.
-   The .zip also holds the design sketch; `--grep` finds what the mockup shows. Read the Jira
-   item (appetite, build cycle) and every Jira ticket the PRD cites.
-2. **Set up the code.** Find the sibling checkouts (paranext-core, paratext-10-studio,
-   paratext-bible-internal-extensions, paratext-bible-extensions, Paratext for Paratext 9).
-   `git fetch` each; read `origin/<default>` only. Take the Paratext 9 ref from paranext-core's
-   `ParatextPackageVersion`.
+1. **Get the PRD.** Read the artifact with the Artifact tool. If it is in another organization,
+   ask the user to download it as **HTML or .zip, not .md**. The .md export is nearly empty,
+   because these pages build their text in JavaScript. Then run
+   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <notes-dir>/extracted --unzip`.
+   For a .zip, render the Paratext 10 mockup and look at every screen:
+   `NODE_PATH=<paranext-core>/node_modules node "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/render_sketch.cjs" <notes-dir>/extracted/site <notes-dir>/shots`.
+   Read the Jira item (appetite, build cycle) and every Jira ticket the PRD cites.
+2. **Set up the code.** Find the sibling checkouts: paranext-core, paratext-10-studio,
+   paratext-bible-internal-extensions, paratext-bible-extensions, and Paratext for Paratext 9.
+   `git fetch` each, and read `origin/<default>` only. Take the Paratext 9 ref from
+   paranext-core's `ParatextPackageVersion`.
 3. **Investigate.** Dispatch the two agents in
-   [references/investigation-agents.md](references/investigation-agents.md) in parallel.
-4. **Verify before you write.** Re-check every finding you will put in the message against the
-   code yourself. Before calling anything infeasible or expensive, read the Paratext 10 code path
-   it would touch and look for a cheap whole-history or whole-project query.
-5. **Size it.** Split the must-haves into pieces. For each, find comparable merged PRs:
+   [references/investigation-agents.md](references/investigation-agents.md) in parallel. If you
+   can't dispatch agents, do both investigations yourself.
+4. **Verify before you write.** Re-check against the code every finding that goes in a message.
+   Before calling anything infeasible or expensive, read the Paratext 10 code path it would touch,
+   and look for one query that answers it for the whole history or project.
+5. **Size it.** Split the must-haves into pieces and find comparable merged PRs:
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/calibrate_prs.py" list|measure|authors <cache-dir> …`
-   (run with `--help`). Each piece's estimate sits between its comparables' shared days and
-   active days. Add ramp-up when the implementer is new to Paratext 10.
-6. **Write the notes file** (`<notes-dir>/<SHAPE-KEY>-notes.md`): evidence with file:line,
-   estimates per piece and per PRD change (the RICE effort the second review needs), answers to
-   the PRD's technical open questions, and everything that didn't make the message.
-7. **Draft the RST message** (below) and give it to the user to edit and send.
+   (run `--help`). Each piece's estimate sits between its comparables' shared days and active days.
+   Add ramp-up when the implementer is new to Paratext 10.
+6. **Write the notes file** (`<notes-dir>/<SHAPE-KEY>-notes.md`):
+   - evidence with file:line;
+   - estimates per piece, and per PRD change (the RICE effort the second review needs);
+   - answers to the PRD's technical open questions;
+   - assumptions;
+   - everything left out of the messages, and why.
+7. **Draft the RST message** and **the implementer notes** (below) and give both to the user.
 
 **Second review (cooldown):** read the updated PRD against the notes, re-size what changed, give
 effort per change for the RICE scores, and propose a scope cut if it still doesn't fit.
 
 ## The RST message
 
-Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, each
-holding only items that pass its test:
+Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, each holding
+only items that pass its test:
 
 | Section | An item belongs here when… |
 | --- | --- |
@@ -79,13 +90,47 @@ Then:
 
 Everything that fits no section goes in the notes file: implementation details, easily
 surmountable concerns, and the PRD's technical open questions (the team answers those itself).
-When you raise an item, quote the PRD's words.
+
+## The implementer notes
+
+A separate message for whoever builds the bet, not for the RST. It is one table, in the shape of
+a PRD's "Rabbit holes" section, under the header
+`Implementation notes for <PRD title> — <reviewer>, <date>`:
+
+| # | Rabbit hole | Why it's risky | Approach |
+| --- | --- | --- | --- |
+
+A row belongs here when all three hold:
+
+1. a capable implementer could miss it, given the PRD and the repo's own docs (CLAUDE.md, the
+   standards);
+2. missing it costs real time or breaks something;
+3. the review found a concrete approach.
+
+Write "Why it's risky" as a plain statement a person grasps at once. Put the anchors in
+"Approach": file names, symbols, and the existing feature that already solves the same problem.
+
+## Writing both messages
+
+- Number every list.
+- Aim for about 30–80 words per RST item, 40–100 for Size, and 5–40 per table cell. Be concise,
+  but say enough that the reader follows without the code.
+- Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)".
+  Name sources precisely: "the P10 mockup", not "the mockup".
+- State the consequence: what the user would see, or what can't be done.
+- When a technical fact clashes with the design, lay both side by side. Leave the call to the
+  RST.
+- Write natural sentences, not fragments.
+
+[references/examples.md](references/examples.md) has items from a real review and a list of what
+was left out, and why.
 
 ## Common mistakes
 
 | Mistake | Instead |
 | --- | --- |
 | Reading the .md download | Use the HTML or .zip and the extract script |
+| Guessing what the mockup shows | Render it with `render_sketch.cjs` |
 | Taking commit "active days" as effort | Report active and shared days; fast developers run more than one PR a day |
 | Sizing for an experienced full-time developer | Size for the actual implementer, with ramp-up |
 | Calling a PRD change impossible from Paratext 9 behavior | Read what Paratext 10 does today first |

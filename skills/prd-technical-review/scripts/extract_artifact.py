@@ -56,11 +56,22 @@ def main():
     ap.add_argument("out_dir", help="directory to write the extracted scripts into (created if missing)")
     ap.add_argument("--grep", nargs="*", default=[],
                     help="for a .zip: print where these strings appear in the design-sketch bundles")
+    ap.add_argument("--unzip", action="store_true",
+                    help="for a .zip: also unpack it into OUT_DIR/site, for render_sketch.cjs")
     args = ap.parse_args()
 
     bundles = {}
     if args.path.lower().endswith(".zip"):
         with zipfile.ZipFile(args.path) as z:
+            if args.unzip:
+                site = os.path.join(args.out_dir, "site")
+                root = os.path.realpath(site)
+                for n in z.namelist():
+                    # refuse entries that would land outside the target folder
+                    if not os.path.realpath(os.path.join(site, n)).startswith(root + os.sep):
+                        sys.exit(f"unsafe path in zip: {n}")
+                z.extractall(site)
+                print(f"unpacked to {site}")
             names = z.namelist()
             page_name = "index.html" if "index.html" in names else next(n for n in names if n.endswith(".html"))
             page = z.read(page_name).decode("utf-8", "replace")
