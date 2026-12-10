@@ -38,7 +38,7 @@ goes in the round's notes.
   round in its own folder:
 
 ```
-review-notes/<shape-key>/            # e.g. review-notes/shape-37, beside the code checkouts
+review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-history, beside the code checkouts
   feedback-tracker.md                # every item raised: round raised, status each round
   round-<n>-<yyyy-mm-dd>/
     prd/                             # the artifact as received, extracted/, shots/
@@ -61,7 +61,10 @@ Ask for anything missing:
 3. which review this is, and whether earlier rounds exist;
 4. who will build it: experience with Paratext 10, how they work (several PRs at once with AI
    help, or one at a time), how many people, how many days a week;
-5. where to keep notes. The default is `review-notes/<shape-key>/` beside the code checkouts.
+5. where to keep notes. The default is `review-notes/<shape-key>-<prd-slug>/` beside the code
+   checkouts, where `<prd-slug>` is two to four words of the PRD's title in kebab case
+   ("Review and restore version history" → `shape-37-version-history`). Keep the folder name when
+   the PRD is renamed later, so earlier rounds stay findable.
 
 If the user doesn't know who builds it, assume one implementer at 2 days a week and say so.
 
