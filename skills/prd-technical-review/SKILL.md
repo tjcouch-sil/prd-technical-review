@@ -61,7 +61,9 @@ Ask for anything missing:
 2. the SHAPE Jira key;
 3. which review this is, and whether earlier rounds exist;
 4. who will build it: experience with Paratext 10, how they work (several PRs at once with AI
-   help, or one at a time), how many people, how many days a week;
+   help, or one at a time), how many people, how many days a week. Ask who actually writes code
+   and who only advises or reviews; never count a reviewer's time as coding. Turn the answer into
+   capacity in working days (e.g. 4 days a week for 4 weeks, then a little: about 18–20);
 5. where to keep notes. The default is `review-notes/<shape-key>-<prd-slug>/` beside the code
    checkouts, where `<prd-slug>` is two to four words of the PRD's title in kebab case
    ("Review and restore version history" → `shape-37-version-history`). Keep the folder name when
@@ -99,7 +101,9 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 3. **Investigate.** Dispatch the two agents in
    [references/investigation-agents.md](references/investigation-agents.md) in parallel. If you
    can't dispatch agents, do both investigations yourself.
-4. **Verify before you write.** Re-check against the code every finding that goes in a message.
+4. **Verify before you write.** Re-check against the code every finding that goes in a message,
+   and re-check against the PRD and the P10 mockup every claim an agent makes about what the PRD
+   or the mockup contains.
    - Before calling anything infeasible or expensive, read the Paratext 10 code it would touch, and
      look for the cheapest existing route: an existing API or command, one batch query instead of
      one per item, or work done on demand.
@@ -128,8 +132,12 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - answers to the PRD's technical open questions;
    - assumptions;
    - everything left out of the messages, and why.
-7. **Draft the APM message** and **the implementer notes** (below), give both to the user, and
-   update `feedback-tracker.md`.
+7. **Draft the APM message** and **the implementer notes** (below), and update
+   `feedback-tracker.md`. Before handing over, count the words in each item against the targets
+   in [Writing both messages](#writing-both-messages), and drop any item another section already
+   answers.
+8. **Hand over** a summary of the findings (the verdict, then each item in a line) and the paths
+   to the full files. Don't paste the whole message or table.
 
 ## Sizing
 
@@ -146,6 +154,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - Comparables already include their tests and review rounds. Add only a small allowance for
      integration and fixes.
    - Show ramp-up for someone new to Paratext 10 as its own visible line.
+   - **Size a port by its logic, then its plumbing.** Count the lines of Paratext 9 logic that must
+     be ported (outside ParatextData), and size porting them separately from the Paratext 10
+     plumbing around them: the API and its types, the write gate, Send/Receive refresh,
+     permissions, tests. Ported logic over public ParatextData is usually small.
 3. **Give a most-likely total and a range.** Adding every piece's low and high ends gives the
    extreme span, not the expectation.
 4. **Name the flex points:** the costliest parts of the target design that could be simplified
@@ -154,6 +166,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - fits as designed;
    - fits only by using flex points;
    - doesn't fit even then.
+6. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
+   feature as useful as possible, each with its working days, and recommend one. Check the PRD's
+   own fallback first (e.g. "If it can't all fit, … ship first"); it's often the answer. Put the
+   options in the notes and the recommended scope in the Size item.
 
 ## The APM message
 
@@ -162,7 +178,7 @@ only items that pass its test:
 
 | Section | An item belongs here when… |
 | --- | --- |
-| **Size vs appetite** | always: the verdict, the implementer assumption, a most-likely size and range in cycles |
+| **Size vs appetite** | always: the verdict, the builders and their capacity in working days, and a most-likely size and range in working days against it. When it doesn't fit, also the scope that does (see Sizing) |
 | **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
 | **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
@@ -217,9 +233,13 @@ A row belongs here when all three hold:
   the table passes about 7 rows, re-check each row against tests 1 and 2.
 - **What waits:** a row that depends on a design question the APM message raises goes in the
   notes until the APM decides.
-- **How to write a row:** "Why it's risky" is a plain statement a person grasps at once. The
-  anchors go in "Approach": file names, symbols, and any existing feature that already solves
+- **How to write a row:** "Why it's risky" is a plain statement a person grasps at once; define
+  any Paratext term a newcomer wouldn't know (a denial, say). "Approach" reads as an instruction:
+  what to do, then the anchors: file names, symbols, and any existing feature that already solves
   the same problem.
+- **Check each Approach against the target design.** It must not change how the design behaves.
+  For example, "count only the rows on screen" breaks an accepted "counts never block" change as
+  soon as a filter needs every count.
 
 Below the table, under **Open technical questions**, answer the PRD's technical open questions
 that are hard to answer. Easy ones go in the notes.
