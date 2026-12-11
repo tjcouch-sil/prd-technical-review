@@ -10,7 +10,7 @@
 // PNG per entry in its "Look at" list. Controls are found by what they do, not by id, because the
 // page generator renames them between versions. It prints the other pickers it finds (role, layout
 // mode, design options) with their values; rerun with --set to render the screens for another
-// role or mode, e.g. --set rolePick=translator. Pages without a "Look at" list get one screenshot
+// role or mode, e.g. --set rolePick=Administrator (use the values it prints). Pages without a "Look at" list get one screenshot
 // per tab instead.
 const http = require('http');
 const fs = require('fs');

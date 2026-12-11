@@ -1,13 +1,14 @@
 ---
 name: prd-technical-review
-description: Use when a tech lead reviews a shaped Paratext 10 PRD (a SHAPE Jira bet with a PRD or bet-pitch artifact) for technical feasibility, size against its appetite, or design that is too unclear to build — the first review alongside the Roadmap Shaping Team, a later round after the PRD changes, or the second review in cooldown.
+description: Use when a tech lead reviews a shaped Paratext 10 PRD (a SHAPE Jira bet with a PRD or bet-pitch artifact) for technical feasibility, size against its appetite, or design that is too unclear to build — the first review while the APM shapes the bet, a later round after the PRD changes, or the second review in cooldown.
 ---
 
 # PRD technical review
 
 ## Overview
 
-The review answers three questions for the Roadmap Shaping Team (RST):
+The review answers three questions for the bet's Associate Product Manager (APM), who wrote the
+PRD:
 
 1. **Size:** do the must-haves fit the appetite?
 2. **Feasibility:** what is technically infeasible or exceptionally hard, so the design can change?
@@ -23,14 +24,14 @@ goes in the round's notes.
   the must-haves work, the bet is done.
 - **The Shaped solution** explains what each must-have and nice-to-have means. Use it to interpret
   them.
-- **The target design:** the "What changes" tab and the P10 mockup. It's how the RST wants the
+- **The target design:** the "What changes" tab and the P10 mockup. It's how the APM wants the
   must-haves built, and what the implementers will aim for, so size against it. It isn't the
   acceptance test: a design detail that doesn't fit the appetite is a trade the APM and
   implementers make, not a defect.
 
 ## Reviews and rounds
 
-- **Review 1** (alongside the RST) is exploratory: flag problems while the design can still change.
+- **Review 1** (during shaping) is exploratory: flag problems while the design can still change.
 - **Review 2** (cooldown) is decisive. It checks whether earlier feedback was addressed, gives the
   final fit verdict, proposes a cut if the must-haves still don't fit, and gives effort per
   "What changes" item for the RICE scores.
@@ -38,18 +39,18 @@ goes in the round's notes.
   round in its own folder:
 
 ```
-review-notes/<shape-key>/            # e.g. review-notes/shape-37, beside the code checkouts
+review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-history, beside the code checkouts
   feedback-tracker.md                # every item raised: round raised, status each round
   round-<n>-<yyyy-mm-dd>/
     prd/                             # the artifact as received, extracted/, shots/
     jira.md                          # snapshot of the SHAPE item
     notes.md                         # header says which review this round belongs to
-    rst-message.md
+    apm-message.md
     implementer-notes.md
 ```
 
 **A later round** starts from the previous one. Diff the PRD and the Jira item against the previous
-round, walk the tracker, and investigate only what changed. Its RST message has three parts:
+round, walk the tracker, and investigate only what changed. Its APM message has three parts:
 **Addressed** (one line each), **Still open**, and **New**.
 
 ## Inputs
@@ -60,8 +61,13 @@ Ask for anything missing:
 2. the SHAPE Jira key;
 3. which review this is, and whether earlier rounds exist;
 4. who will build it: experience with Paratext 10, how they work (several PRs at once with AI
-   help, or one at a time), how many people, how many days a week;
-5. where to keep notes. The default is `review-notes/<shape-key>/` beside the code checkouts.
+   help, or one at a time), how many people, how many days a week. Ask who actually writes code
+   and who only advises or reviews; never count a reviewer's time as coding. Turn the answer into
+   capacity in working days (e.g. 4 days a week for 4 weeks, then a little: about 18–20);
+5. where to keep notes. The default is `review-notes/<shape-key>-<prd-slug>/` beside the code
+   checkouts, where `<prd-slug>` is two to four words of the PRD's title in kebab case
+   ("Review and restore version history" → `shape-37-version-history`). Keep the folder name when
+   the PRD is renamed later, so earlier rounds stay findable.
 
 If the user doesn't know who builds it, assume one implementer at 2 days a week and say so.
 
@@ -77,8 +83,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <round>/prd/extracted --unzip`.
    - **Render the P10 mockup:**
      `NODE_PATH=<paranext-core>/node_modules node "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/render_sketch.cjs" <round>/prd/extracted/site <round>/prd/shots`.
-     It lists the other pickers (role, layout mode); rerun with `--set <id>=<value>` for screens
-     that differ.
+     It lists the other pickers (role, layout mode); rerun with `--set <id>=<value>`, using the
+     values it prints, for screens that differ. Render every role: screens and menu items a role
+     can't use (an Add dialog for administrators, say) render empty or disabled under the
+     default one.
    - **When a question depends on behavior or exact layout,** drive the live sketch with
      Playwright the same way: click, type, open menus, read the DOM and computed styles inside
      the sketch frame.
@@ -93,7 +101,9 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 3. **Investigate.** Dispatch the two agents in
    [references/investigation-agents.md](references/investigation-agents.md) in parallel. If you
    can't dispatch agents, do both investigations yourself.
-4. **Verify before you write.** Re-check against the code every finding that goes in a message.
+4. **Verify before you write.** Re-check against the code every finding that goes in a message,
+   and re-check against the PRD and the P10 mockup every claim an agent makes about what the PRD
+   or the mockup contains.
    - Before calling anything infeasible or expensive, read the Paratext 10 code it would touch, and
      look for the cheapest existing route: an existing API or command, one batch query instead of
      one per item, or work done on demand.
@@ -103,7 +113,18 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      a technical concern.
    - When the design needs a platform capability that doesn't exist, pin it down. Say what the
      element is in PRD terms, exactly what the platform lacks, what it would cost, and the
-     alternative.
+     alternative. It's a technical concern (see [The APM message](#the-apm-message)).
+   - **Sweep the P10 mockup for work no PRD list names.** Open every menu, view option, design
+     option and tester task, for every role, and compare each against the must-haves,
+     nice-to-haves, no-gos and "What changes". Size the feature-sized leftovers (about half a day
+     or more each, or a whole feature), and include them in the target design you size. These
+     are easy to miss, because the PRD's lists and "What changes" are where people check that the
+     bet is done. Leave small design details in the notes.
+   - **Related Jira tickets.** When a ticket overlaps something the review already raises, link it
+     to the SHAPE item as "relates to" and list the links in the notes; everything on the SHAPE
+     item carries over to the build's work items. Don't go looking for tickets to link. Mention a
+     ticket in a message, with its full URL, only when it describes existing design the
+     implementer should follow, such as an agreed pattern.
 5. **Size it.** See [Sizing](#sizing).
 6. **Write the round's notes** (`notes.md`):
    - evidence with file:line;
@@ -111,8 +132,12 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - answers to the PRD's technical open questions;
    - assumptions;
    - everything left out of the messages, and why.
-7. **Draft the RST message** and **the implementer notes** (below), give both to the user, and
-   update `feedback-tracker.md`.
+7. **Draft the APM message** and **the implementer notes** (below), and update
+   `feedback-tracker.md`. Before handing over, count the words in each item against the targets
+   in [Writing both messages](#writing-both-messages), and drop any item another section already
+   answers.
+8. **Hand over** a summary of the findings (the verdict, then each item in a line) and the paths
+   to the full files. Don't paste the whole message or table.
 
 ## Sizing
 
@@ -129,6 +154,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - Comparables already include their tests and review rounds. Add only a small allowance for
      integration and fixes.
    - Show ramp-up for someone new to Paratext 10 as its own visible line.
+   - **Size a port by its logic, then its plumbing.** Count the lines of Paratext 9 logic that must
+     be ported (outside ParatextData), and size porting them separately from the Paratext 10
+     plumbing around them: the API and its types, the write gate, Send/Receive refresh,
+     permissions, tests. Ported logic over public ParatextData is usually small.
 3. **Give a most-likely total and a range.** Adding every piece's low and high ends gives the
    extreme span, not the expectation.
 4. **Name the flex points:** the costliest parts of the target design that could be simplified
@@ -137,21 +166,35 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - fits as designed;
    - fits only by using flex points;
    - doesn't fit even then.
+6. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
+   feature as useful as possible, each with its working days, and recommend one. Check the PRD's
+   own fallback first (e.g. "If it can't all fit, … ship first"); it's often the answer. Put the
+   options in the notes and the recommended scope in the Size item.
 
-## The RST message
+## The APM message
 
 Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, each holding
 only items that pass its test:
 
 | Section | An item belongs here when… |
 | --- | --- |
-| **Size vs appetite** | always: the verdict, the implementer assumption, a most-likely size and range in cycles |
-| **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is) |
-| **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, or loses data; say what the design should change |
+| **Size vs appetite** | always: the verdict, the builders and their capacity in working days, and a most-likely size and range in working days against it. When it doesn't fit, also the scope that does (see Sizing) |
+| **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
+| **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
 
 The best cut candidates are large, self-contained, risky and non-essential. A typical example is a
-design element that needs new platform support. A cut doesn't need all four traits.
+design element that needs new platform support: explain it at length as a technical concern, and
+list it briefly as a cut that names that concern. A cut doesn't need all four traits.
+
+**Every item ends with an anchor:** a line starting `**Anchor:**` that points to one place in the
+PRD. Use the highest place that has applicable text to quote, in this order: the PRD tab from top
+to bottom, except its Human decision log; then the other tabs from left to right, skipping the
+Paratext 9 tab unless it's the only place; then the Human decision log. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
+Only when no text applies, give a short direction into the P10 mockup instead (Try it in
+Paratext 10 › Look at: "…"). Each anchor stands on its own; never write "as in item 2".
+
+Start each technical concern with `Technical concern: <name>`, so a cut can point to it by name.
 
 **Check each Unclear candidate.** First, write the answer the PRD already implies. Look in its
 no-gos, in another must-have's wording, and in what the bet leaves out. For example, when the
@@ -171,7 +214,7 @@ concerns, and technical open questions that are easy to answer.
 
 ## The implementer notes
 
-A separate message for whoever builds the bet, not for the RST. Under the header
+A separate message for whoever builds the bet, not for the APM. Under the header
 `Implementation notes for <PRD title> — <reviewer>, <date>`, it holds a table in the shape of a
 PRD's "Rabbit holes" section:
 
@@ -188,11 +231,15 @@ A row belongs here when all three hold:
 
 - **What goes in the table:** every row that passes, most costly first. None is a fine answer. If
   the table passes about 7 rows, re-check each row against tests 1 and 2.
-- **What waits:** a row that depends on a design question the RST message raises goes in the
-  notes until the RST decides.
-- **How to write a row:** "Why it's risky" is a plain statement a person grasps at once. The
-  anchors go in "Approach": file names, symbols, and any existing feature that already solves
+- **What waits:** a row that depends on a design question the APM message raises goes in the
+  notes until the APM decides.
+- **How to write a row:** "Why it's risky" is a plain statement a person grasps at once; define
+  any Paratext term a newcomer wouldn't know (a denial, say). "Approach" reads as an instruction:
+  what to do, then the anchors: file names, symbols, and any existing feature that already solves
   the same problem.
+- **Check each Approach against the target design.** It must not change how the design behaves.
+  For example, "count only the rows on screen" breaks an accepted "counts never block" change as
+  soon as a filter needs every count.
 
 Below the table, under **Open technical questions**, answer the PRD's technical open questions
 that are hard to answer. Easy ones go in the notes.
@@ -200,12 +247,13 @@ that are hard to answer. Easy ones go in the notes.
 ## Writing both messages
 
 - Number every list.
-- Aim for about 30–80 words per RST item, 40–100 for Size, and 5–40 per table cell. Be concise,
+- Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. Be concise,
   but say enough that the reader follows without the code.
 - Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)",
-  "(What changes)". Name sources precisely: "the P10 mockup", not "the mockup".
+  "(What changes)", and end each APM item with its **Anchor:** line. Name sources precisely: "the
+  P10 mockup", not "the mockup".
 - State the consequence: what the user would see, or what can't be done.
-- When a technical fact clashes with the design, lay both side by side. Leave the call to the RST.
+- When a technical fact clashes with the design, lay both side by side. Leave the call to the APM.
 - Write natural sentences, not fragments.
 
 [references/examples.md](references/examples.md) has items from a real review, and a list of what

@@ -1,6 +1,6 @@
 {
   "name": "prd-technical-review",
-  "description": "Tech lead's feasibility review of a shaped Paratext 10 PRD: size against appetite, infeasible or hard items, and unclear design, drafted as a message for the Roadmap Shaping Team",
+  "description": "Tech lead's feasibility review of a shaped Paratext 10 PRD: size against appetite, infeasible or hard items, and unclear design, drafted as a message for the bet's APM",
   "author": { "name": "TJ Couch" },
   "repository": "https://github.com/tjcouch-sil/prd-technical-review"
 }
