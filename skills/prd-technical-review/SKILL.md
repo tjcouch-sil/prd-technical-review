@@ -171,11 +171,14 @@ The best cut candidates are large, self-contained, risky and non-essential. A ty
 design element that needs new platform support: explain it at length as a technical concern, and
 list it briefly as a cut that names that concern. A cut doesn't need all four traits.
 
-**Every item ends with an anchor:** a line starting `**Anchor:**` that tells the reader exactly
-where in the PRD the item points. Give a short quote with its tab and section (PRD tab ›
-Appetite and boundaries: "…"). Where there's nothing to quote, as with most of the P10 mockup,
-give click directions instead: Try it in Paratext 10 › Role: … › Look at: "…" › the control.
-Each anchor stands on its own; never write "as in item 2".
+**Every item ends with an anchor:** a line starting `**Anchor:**` that points to one place in the
+PRD. Use the highest place that has applicable text to quote, outside the P10 mockup: the PRD tab
+from top to bottom first, then the other tabs from left to right. Skip the Paratext 9 tab unless
+it's the only place. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
+Only when no text applies, give a short direction into the P10 mockup instead (Try it in
+Paratext 10 › Look at: "…"). Each anchor stands on its own; never write "as in item 2".
+
+Start each technical concern with `Technical concern: <name>`, so a cut can point to it by name.
 
 **Check each Unclear candidate.** First, write the answer the PRD already implies. Look in its
 no-gos, in another must-have's wording, and in what the bet leaves out. For example, when the
