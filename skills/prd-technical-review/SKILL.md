@@ -188,9 +188,9 @@ design element that needs new platform support: explain it at length as a techni
 list it briefly as a cut that names that concern. A cut doesn't need all four traits.
 
 **Every item ends with an anchor:** a line starting `**Anchor:**` that points to one place in the
-PRD. Use the highest place that has applicable text to quote, outside the P10 mockup: the PRD tab
-from top to bottom first, then the other tabs from left to right. Skip the Paratext 9 tab unless
-it's the only place. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
+PRD. Use the highest place that has applicable text to quote, in this order: the PRD tab from top
+to bottom, except its Human decision log; then the other tabs from left to right, skipping the
+Paratext 9 tab unless it's the only place; then the Human decision log. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
 Only when no text applies, give a short direction into the P10 mockup instead (Try it in
 Paratext 10 › Look at: "…"). Each anchor stands on its own; never write "as in item 2".
 
