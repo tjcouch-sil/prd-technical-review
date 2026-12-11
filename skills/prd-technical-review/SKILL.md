@@ -81,8 +81,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <round>/prd/extracted --unzip`.
    - **Render the P10 mockup:**
      `NODE_PATH=<paranext-core>/node_modules node "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/render_sketch.cjs" <round>/prd/extracted/site <round>/prd/shots`.
-     It lists the other pickers (role, layout mode); rerun with `--set <id>=<value>` for screens
-     that differ.
+     It lists the other pickers (role, layout mode); rerun with `--set <id>=<value>`, using the
+     values it prints, for screens that differ. Render every role: screens and menu items a role
+     can't use (an Add dialog for administrators, say) render empty or disabled under the
+     default one.
    - **When a question depends on behavior or exact layout,** drive the live sketch with
      Playwright the same way: click, type, open menus, read the DOM and computed styles inside
      the sketch frame.
@@ -107,7 +109,18 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      a technical concern.
    - When the design needs a platform capability that doesn't exist, pin it down. Say what the
      element is in PRD terms, exactly what the platform lacks, what it would cost, and the
-     alternative.
+     alternative. It's a technical concern (see [The APM message](#the-apm-message)).
+   - **Sweep the P10 mockup for work no PRD list names.** Open every menu, view option, design
+     option and tester task, for every role, and compare each against the must-haves,
+     nice-to-haves, no-gos and "What changes". Size the feature-sized leftovers (about half a day
+     or more each, or a whole feature), and include them in the target design you size. These
+     are easy to miss, because the PRD's lists and "What changes" are where people check that the
+     bet is done. Leave small design details in the notes.
+   - **Related Jira tickets.** When a ticket overlaps something the review already raises, link it
+     to the SHAPE item as "relates to" and list the links in the notes; everything on the SHAPE
+     item carries over to the build's work items. Don't go looking for tickets to link. Mention a
+     ticket in a message, with its full URL, only when it describes existing design the
+     implementer should follow, such as an agreed pattern.
 5. **Size it.** See [Sizing](#sizing).
 6. **Write the round's notes** (`notes.md`):
    - evidence with file:line;
@@ -150,12 +163,19 @@ only items that pass its test:
 | Section | An item belongs here when… |
 | --- | --- |
 | **Size vs appetite** | always: the verdict, the implementer assumption, a most-likely size and range in cycles |
-| **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is) |
-| **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, or loses data; say what the design should change |
+| **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
+| **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
 
 The best cut candidates are large, self-contained, risky and non-essential. A typical example is a
-design element that needs new platform support. A cut doesn't need all four traits.
+design element that needs new platform support: explain it at length as a technical concern, and
+list it briefly as a cut that names that concern. A cut doesn't need all four traits.
+
+**Every item ends with an anchor:** a line starting `**Anchor:**` that tells the reader exactly
+where in the PRD the item points. Give a short quote with its tab and section (PRD tab ›
+Appetite and boundaries: "…"). Where there's nothing to quote, as with most of the P10 mockup,
+give click directions instead: Try it in Paratext 10 › Role: … › Look at: "…" › the control.
+Each anchor stands on its own; never write "as in item 2".
 
 **Check each Unclear candidate.** First, write the answer the PRD already implies. Look in its
 no-gos, in another must-have's wording, and in what the bet leaves out. For example, when the
@@ -207,7 +227,8 @@ that are hard to answer. Easy ones go in the notes.
 - Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. Be concise,
   but say enough that the reader follows without the code.
 - Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)",
-  "(What changes)". Name sources precisely: "the P10 mockup", not "the mockup".
+  "(What changes)", and end each APM item with its **Anchor:** line. Name sources precisely: "the
+  P10 mockup", not "the mockup".
 - State the consequence: what the user would see, or what can't be done.
 - When a technical fact clashes with the design, lay both side by side. Leave the call to the APM.
 - Write natural sentences, not fragments.

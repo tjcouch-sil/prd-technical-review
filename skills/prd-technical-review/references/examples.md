@@ -5,8 +5,8 @@ details removed. Use them for granularity and tone, not as content.
 
 ## Items from the APM message
 
-**Possible cut: simplifying the target design.** States what the element is in PRD terms, exactly
-which part the platform lacks, the cost, and the alternative:
+**Technical concern: a missing platform capability.** States what the element is in PRD terms,
+exactly which part the platform lacks, the cost, and the alternative:
 
 > "Simple opens Version history as a blocking dialog inside the app" (Shaped solution; also What
 > changes). That makes the whole Version history window blocking: its list, filters and buttons,
@@ -14,6 +14,14 @@ which part the platform lacks, the cost, and the alternative:
 > (alerts, confirmations, pickers), but not a window an extension defines. Building that is
 > roughly 3–6 days of new platform work, with some risk around focus. Opening it as a floating
 > window, as Manage books and Sync do in Simple today, costs nothing extra.
+> **Anchor:** Shaped solution: "Simple opens Version history as a blocking dialog inside the app".
+
+**Possible cut pointing at that concern.** Brief, because the concern explains it:
+
+> **A blocking Version history in Simple** (simplification of the target design). Opening it as a
+> floating window instead saves about 3–6 days of platform work. See the technical concern
+> "A blocking Version history".
+> **Anchor:** Shaped solution: "Simple opens Version history as a blocking dialog inside the app".
 
 **Technical concern: a must-have that's infeasible as worded.** Quotes the PRD with its location,
 states the technical fact and its consequence, and lays the mismatch with the mockup out without
@@ -24,6 +32,8 @@ judging it:
 > without costly workarounds. The P10 mockup shows "Name this version" on the latest version's
 > row. Clicking it would add a new named version above that row rather than name the one you
 > clicked.
+> **Anchor:** must-have: "Anyone but an observer names the current version, once". The button:
+> the P10 mockup, Version history window, "Name this version" on the latest version's row.
 
 **Technical concern: design guidance that can't be done reliably:**
 
@@ -32,6 +42,7 @@ judging it:
 > version, and doesn't mark them as automatic. So we can't tell automatic names from typed ones
 > with certainty, and can't reliably style them differently. Matching against English and the
 > viewer's language would catch most of them, as a best guess.
+> **Anchor:** Shaped solution: "Automatic names … show plain, recognised by their fixed wording".
 
 **Technical concern: a design that would lose data.** Paratext 10 lacks something Paratext 9 does,
 and a must-have depends on it:
@@ -42,12 +53,14 @@ and a must-have depends on it:
 > deleting, copying or importing books. So "Restore deleted book" (a must-have) can bring a book
 > back only as of its last saved version, and later edits are lost. Either the warning stays, or
 > saving a version before those operations joins this bet (about a day).
+> **Anchor:** Human decision log, 8 Dec: "Warning before a change history can't undo: Struck."
 
 **Unclear thing.** The P10 mockup and the must-haves say different things:
 
 > Is "New filter" and saving and loading filters with the more detailed filtering options (change
 > type, find text, etc.) in scope? It seemed like it wasn't in the must-haves but was in the menu
 > in the P10 mockup. Not a huge feature, but just checking.
+> **Anchor:** the P10 mockup, Version history window, its menu › "New filter".
 
 ## Implementer notes
 
