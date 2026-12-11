@@ -1,13 +1,14 @@
 ---
 name: prd-technical-review
-description: Use when a tech lead reviews a shaped Paratext 10 PRD (a SHAPE Jira bet with a PRD or bet-pitch artifact) for technical feasibility, size against its appetite, or design that is too unclear to build — the first review alongside the Roadmap Shaping Team, a later round after the PRD changes, or the second review in cooldown.
+description: Use when a tech lead reviews a shaped Paratext 10 PRD (a SHAPE Jira bet with a PRD or bet-pitch artifact) for technical feasibility, size against its appetite, or design that is too unclear to build — the first review while the APM shapes the bet, a later round after the PRD changes, or the second review in cooldown.
 ---
 
 # PRD technical review
 
 ## Overview
 
-The review answers three questions for the Roadmap Shaping Team (RST):
+The review answers three questions for the bet's Associate Product Manager (APM), who wrote the
+PRD:
 
 1. **Size:** do the must-haves fit the appetite?
 2. **Feasibility:** what is technically infeasible or exceptionally hard, so the design can change?
@@ -23,14 +24,14 @@ goes in the round's notes.
   the must-haves work, the bet is done.
 - **The Shaped solution** explains what each must-have and nice-to-have means. Use it to interpret
   them.
-- **The target design:** the "What changes" tab and the P10 mockup. It's how the RST wants the
+- **The target design:** the "What changes" tab and the P10 mockup. It's how the APM wants the
   must-haves built, and what the implementers will aim for, so size against it. It isn't the
   acceptance test: a design detail that doesn't fit the appetite is a trade the APM and
   implementers make, not a defect.
 
 ## Reviews and rounds
 
-- **Review 1** (alongside the RST) is exploratory: flag problems while the design can still change.
+- **Review 1** (during shaping) is exploratory: flag problems while the design can still change.
 - **Review 2** (cooldown) is decisive. It checks whether earlier feedback was addressed, gives the
   final fit verdict, proposes a cut if the must-haves still don't fit, and gives effort per
   "What changes" item for the RICE scores.
@@ -44,12 +45,12 @@ review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-histor
     prd/                             # the artifact as received, extracted/, shots/
     jira.md                          # snapshot of the SHAPE item
     notes.md                         # header says which review this round belongs to
-    rst-message.md
+    apm-message.md
     implementer-notes.md
 ```
 
 **A later round** starts from the previous one. Diff the PRD and the Jira item against the previous
-round, walk the tracker, and investigate only what changed. Its RST message has three parts:
+round, walk the tracker, and investigate only what changed. Its APM message has three parts:
 **Addressed** (one line each), **Still open**, and **New**.
 
 ## Inputs
@@ -114,7 +115,7 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - answers to the PRD's technical open questions;
    - assumptions;
    - everything left out of the messages, and why.
-7. **Draft the RST message** and **the implementer notes** (below), give both to the user, and
+7. **Draft the APM message** and **the implementer notes** (below), give both to the user, and
    update `feedback-tracker.md`.
 
 ## Sizing
@@ -141,7 +142,7 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - fits only by using flex points;
    - doesn't fit even then.
 
-## The RST message
+## The APM message
 
 Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, each holding
 only items that pass its test:
@@ -174,7 +175,7 @@ concerns, and technical open questions that are easy to answer.
 
 ## The implementer notes
 
-A separate message for whoever builds the bet, not for the RST. Under the header
+A separate message for whoever builds the bet, not for the APM. Under the header
 `Implementation notes for <PRD title> — <reviewer>, <date>`, it holds a table in the shape of a
 PRD's "Rabbit holes" section:
 
@@ -191,8 +192,8 @@ A row belongs here when all three hold:
 
 - **What goes in the table:** every row that passes, most costly first. None is a fine answer. If
   the table passes about 7 rows, re-check each row against tests 1 and 2.
-- **What waits:** a row that depends on a design question the RST message raises goes in the
-  notes until the RST decides.
+- **What waits:** a row that depends on a design question the APM message raises goes in the
+  notes until the APM decides.
 - **How to write a row:** "Why it's risky" is a plain statement a person grasps at once. The
   anchors go in "Approach": file names, symbols, and any existing feature that already solves
   the same problem.
@@ -203,12 +204,12 @@ that are hard to answer. Easy ones go in the notes.
 ## Writing both messages
 
 - Number every list.
-- Aim for about 30–80 words per RST item, 40–100 for Size, and 5–40 per table cell. Be concise,
+- Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. Be concise,
   but say enough that the reader follows without the code.
 - Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)",
   "(What changes)". Name sources precisely: "the P10 mockup", not "the mockup".
 - State the consequence: what the user would see, or what can't be done.
-- When a technical fact clashes with the design, lay both side by side. Leave the call to the RST.
+- When a technical fact clashes with the design, lay both side by side. Leave the call to the APM.
 - Write natural sentences, not fragments.
 
 [references/examples.md](references/examples.md) has items from a real review, and a list of what

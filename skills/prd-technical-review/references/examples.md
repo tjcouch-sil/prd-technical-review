@@ -3,7 +3,7 @@
 From the review of a version-history PRD ("Review and restore version history"), with personal
 details removed. Use them for granularity and tone, not as content.
 
-## Items from the RST message
+## Items from the APM message
 
 **Possible cut: simplifying the target design.** States what the element is in PRD terms, exactly
 which part the platform lacks, the cost, and the alternative:
@@ -63,14 +63,14 @@ and a must-have depends on it:
 
 - **Data that changed since:** restoring a book to a version from before that book existed
   deletes it (Paratext 9's own test pins this). The PRD's restore list ("only books changed
-  since, ticked") would include and tick such books, so the review raised it with the RST.
+  since, ticked") would include and tick such books, so the review raised it with the APM.
 - **The cheapest existing route:** flagging every version that deleted a book looked like one
   Mercurial call per row. Mercurial's `{file_adds}`/`{file_dels}` log template answers it for the
   whole history in one call.
 
 ## Left out, and why
 
-**Not in the RST message:**
+**Not in the APM message:**
 
 1. The PRD's open question "How should a restore look to teammates when it arrives by sync?"
    Easy to answer and not about the design: an ordinary version that merges like any other
@@ -91,10 +91,10 @@ and a must-have depends on it:
 
 1. Paratext 9 builds its restore list with `GetKnownBooks` (every book then or now). The PRD's
    change list already contrasts that list with the new one, and the added-book case went to the
-   RST.
+   APM.
 2. ParatextData's `Commit` discards an observer's uncommitted changes. Observers can't edit, and
    naming is hidden for them.
 3. The Send/Receive write gate. CLAUDE.md already requires it for every new write, even though its
    coverage test doesn't see writes made through Mercurial.
 4. Restoring the whole project, localized version names with `<vern>` markup, and the backend
-   living in the private Studio patch. Moot once the RST cut the nice-to-have, or easy to discover.
+   living in the private Studio patch. Moot once the APM cut the nice-to-have, or easy to discover.
