@@ -64,13 +64,13 @@ and a must-have depends on it:
 
 ## Implementer notes
 
-| # | Rabbit hole | Why it's risky | Approach | Anchor |
-| --- | --- | --- | --- | --- |
-| 1 | Open editors during a restore | Active editors overwrite external changes, such as the book files a restore just replaced. | Lock editors and drop their claim on the chapter, as automatic Send/Receive does (`auto-sync-edit-block-driver.ts`; the ownership window in `use-editor-pdp-sync.hook.ts`). Save pending typing first, then reload editors with `SendFullProjectUpdateEvent`, as Manage books does. | What changes: "The restore dialog lists only the books that changed, already ticked" |
-| 2 | Restore permissions | Nothing in commit or sync checks book permissions on a restored book (`hg revert` bypasses `ScrText.PutText`), and any extension can call a PAPI command. | Check the role and whole-book permission inside the restore command itself. | What changes: "A translator can restore the books assigned to them" |
-| 3 | Added and deleted books per version | Checking each version separately costs one Mercurial call per row. | One `hg log` with `{file_adds}`/`{file_dels}` covers the whole history. | Shaped solution: "A version that deleted a book also has a “Restore deleted book” button on its row" |
-| 4 | Chapter and verse details | `RevisionChangeInfo.GetChangesForBook` reads the whole book twice per changed book per version. | Fetch them only for the version being viewed, as `getBookChangeDetails` does. | Shaped solution: "Verses filter lists only books, chapters and verses." |
-| 5 | Reusing `getRevisions` | It serves Compare Versions, so it skips unnamed versions that changed only notes or settings, and it returns an empty list on any error. | Add a version-history query, or options on the existing one, that lists every version and reports errors. | Shaped solution: "“All books” also shows versions that changed only notes or settings" |
+| # | Rabbit hole | Why it's risky | Approach |
+| --- | --- | --- | --- |
+| 1 | Open editors during a restore | Active editors overwrite external changes, such as the book files a restore just replaced. | Lock editors and drop their claim on the chapter, as automatic Send/Receive does (`auto-sync-edit-block-driver.ts`; the ownership window in `use-editor-pdp-sync.hook.ts`). Save pending typing first, then reload editors with `SendFullProjectUpdateEvent`, as Manage books does. |
+| 2 | Restore permissions | Nothing in commit or sync checks book permissions on a restored book (`hg revert` bypasses `ScrText.PutText`), and any extension can call a PAPI command. | Check the role and whole-book permission inside the restore command itself. |
+| 3 | Added and deleted books per version | Checking each version separately costs one Mercurial call per row. | One `hg log` with `{file_adds}`/`{file_dels}` covers the whole history. |
+| 4 | Chapter and verse details | `RevisionChangeInfo.GetChangesForBook` reads the whole book twice per changed book per version. | Fetch them only for the version being viewed, as `getBookChangeDetails` does. |
+| 5 | Reusing `getRevisions` | It serves Compare Versions, so it skips unnamed versions that changed only notes or settings, and it returns an empty list on any error. | Add a version-history query, or options on the existing one, that lists every version and reports errors. |
 
 ## How the general principles applied here
 

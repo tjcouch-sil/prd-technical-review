@@ -188,10 +188,11 @@ design element that needs new platform support: explain it at length as a techni
 list it briefly as a cut that names that concern. A cut doesn't need all four traits.
 
 **Every item ends with an anchor:** a line starting `**Anchor:**` that points to one place in the
-PRD. Implementer rows and open technical questions carry one too (see
+PRD. Open technical questions in the implementer notes carry one too (see
 [The implementer notes](#the-implementer-notes)). Use the highest place that has applicable text to
-quote, in this order: the PRD tab from top to bottom, except its Human decision log; then the other tabs from left to right, skipping the
-Paratext 9 tab unless it's the only place; then the Human decision log. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
+quote, in this order: the PRD tab from top to bottom, except its Human decision log; then the other
+tabs from left to right, skipping the Paratext 9 tab unless it's the only place; then the Human
+decision log. Give the tab, the section and a short quote (PRD tab › Rabbit holes: "…").
 Only when no text applies, give a short direction into the P10 mockup instead (Try it in
 Paratext 10 › Look at: "…"). Each anchor stands on its own; never write "as in item 2".
 
@@ -219,8 +220,8 @@ A separate message for whoever builds the bet, not for the APM. Under the header
 `Implementation notes for <PRD title> — <reviewer>, <date>`, it holds a table in the shape of a
 PRD's "Rabbit holes" section:
 
-| # | Rabbit hole | Why it's risky | Approach | Anchor |
-| --- | --- | --- | --- | --- |
+| # | Rabbit hole | Why it's risky | Approach |
+| --- | --- | --- | --- |
 
 A row belongs here when all three hold:
 
@@ -237,8 +238,7 @@ A row belongs here when all three hold:
 - **How to write a row:** "Why it's risky" is a plain statement a person grasps at once; define
   any Paratext term a newcomer wouldn't know (a denial, say). "Approach" reads as an instruction:
   what to do, then the code pointers: file names, symbols, and any existing feature that already
-  solves the same problem. "Anchor" points to the place in the PRD the row is about, by the same
-  rules as an APM item's anchor (tab, section, short quote), without the `**Anchor:**` label.
+  solves the same problem.
 - **Check each Approach against the target design.** It must not change how the design behaves.
   For example, "count only the rows on screen" breaks an accepted "counts never block" change as
   soon as a filter needs every count.
