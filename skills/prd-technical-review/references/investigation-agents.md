@@ -10,7 +10,7 @@ read-only instructions:
 > READ-ONLY task. Do not modify, check out, stash, commit, build, or run apps in any repo. Read
 > code with `git -C <repo> show <ref>:<path>` and `git -C <repo> grep <pattern> <ref>`. Cite every
 > claim as file:line at the ref you read. Mark anything you could not verify as Unknown or
-> Inferred.
+> Inferred. Never quote a password, key, token or other credential you find; say where it is.
 
 Snapshot `git status --short` in each repo before and after the run; if anything changed, tell
 the user.

@@ -28,6 +28,10 @@ goes in the round's notes.
   must-haves built, and what the implementers will aim for, so size against it. It isn't the
   acceptance test: a design detail that doesn't fit the appetite is a trade the APM and
   implementers make, not a defect.
+- **Sample data isn't a decision.** The P10 mockup runs on sample data, and the PRD may call it
+  that. Find what the build would really use. When the design only works with what the sample
+  provides (a data set, a text, a field only that source has), size with it, say so, and raise the
+  choice if the PRD leaves it open.
 
 ## Reviews and rounds
 
@@ -114,7 +118,9 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      a technical concern.
    - When the design needs a platform capability that doesn't exist, pin it down. Say what the
      element is in PRD terms, exactly what the platform lacks, what it would cost, and the
-     alternative. It's a technical concern (see [The APM message](#the-apm-message)).
+     cheapest existing alternative. It's a technical concern (see [The APM message](#the-apm-message)).
+     Check the other bets' review notes for the same missing capability; when another bet needs
+     it too, say so, because building it once serves them all.
    - **Sweep the P10 mockup for work no PRD list names.** Open every menu, view option, design
      option and tester task, for every role, and compare each against the must-haves,
      nice-to-haves, no-gos and "What changes". Size the feature-sized leftovers (about half a day
@@ -134,9 +140,14 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - assumptions;
    - everything left out of the messages, and why.
 7. **Draft the APM message** and **the implementer notes** (below), and update
-   `feedback-tracker.md`. Before handing over, count the words in each item against the targets
-   in [Writing both messages](#writing-both-messages), and drop any item another section already
-   answers.
+   `feedback-tracker.md`. Before handing over:
+   - count the words in each item against the targets in
+     [Writing both messages](#writing-both-messages), and drop any item another section already
+     answers;
+   - check each implementer row against every technical concern and unclear thing, and move a row
+     that depends on one to the notes (see "What waits");
+   - check that the sizes agree: the as-designed size minus the savings of the cuts a scope uses
+     should roughly match that scope's own size.
 8. **Hand over** a summary of the findings (the verdict, then each item in a line) and the paths
    to the full files. Don't paste the whole message or table.
 
@@ -145,7 +156,8 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 1. **Size what the PRD asks for:** the must-haves, built the way the target design shows them.
    - Size the nice-to-haves separately.
    - When a must-have depends on missing platform work the PRD doesn't mention, size that work as
-     its own labelled line and raise it.
+     its own labelled line and raise it. Read the code it would port or extend (Paratext 9's
+     version, or Paratext 10's nearest feature) before giving it a number.
    - Size nothing else.
 2. **Find comparables.** Split the work into pieces and find comparable merged PRs:
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/calibrate_prs.py" list|measure|authors <cache-dir> …`
