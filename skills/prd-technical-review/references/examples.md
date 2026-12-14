@@ -57,7 +57,7 @@ and a must-have depends on it:
 
 **Unclear thing.** The P10 mockup and the must-haves say different things:
 
-> Is "New filter" and saving and loading filters with the more detailed filtering options (change
+> Unclear: Is "New filter" and saving and loading filters with the more detailed filtering options (change
 > type, find text, etc.) in scope? It seemed like it wasn't in the must-haves but was in the menu
 > in the P10 mockup. Not a huge feature, but just checking.
 > **Anchor:** the P10 mockup, Version history window, its menu › "New filter".

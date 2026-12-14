@@ -197,6 +197,8 @@ Only when no text applies, give a short direction into the P10 mockup instead (T
 Paratext 10 › Look at: "…"). Each anchor stands on its own; never write "as in item 2".
 
 Start each technical concern with `Technical concern: <name>`, so a cut can point to it by name.
+Start each unclear thing with `Unclear: `, and continue its numbering from the technical concerns
+(after concerns 1–2, the first unclear thing is 3), so every concern and question has its own number.
 
 **Check each Unclear candidate.** First, write the answer the PRD already implies. Look in its
 no-gos, in another must-have's wording, and in what the bet leaves out. For example, when the
@@ -249,7 +251,7 @@ PRD. Easy ones go in the notes.
 
 ## Writing both messages
 
-- Number every list.
+- Number every list. Unclear things continue the technical concerns' numbering.
 - Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. Be concise,
   but say enough that the reader follows without the code.
 - Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)",
