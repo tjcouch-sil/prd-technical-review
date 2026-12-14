@@ -16,9 +16,12 @@ gen so product code can be told apart from tests and generated files.
 Needs an authenticated `gh` CLI. Commits are cached in CACHE_DIR, so later runs are fast.
 
 Usage:
-  python3 calibrate_prs.py list    CACHE_DIR [--since YYYY-MM-DD] [--repos ...] [--min-lines N] [--grep TEXT]
-  python3 calibrate_prs.py measure CACHE_DIR repo#num [repo#num ...] [--since ...] [--repos ...]
-  python3 calibrate_prs.py authors CACHE_DIR [--since ...] [--repos ...]
+  python3 calibrate_prs.py list    CACHE_DIR [--since YYYY-MM-DD] [--repos A,B] [--min-lines N] [--grep TEXT]
+  python3 calibrate_prs.py measure CACHE_DIR repo#num [repo#num ...] [--since ...] [--repos A,B]
+  python3 calibrate_prs.py authors CACHE_DIR [--since ...] [--repos A,B]
+
+Options may come before or after the positional arguments. --repos takes a comma-separated list
+(or repeat the flag); a name without an owner, such as paranext-core, means paranext/paranext-core.
 
 `repo` in repo#num is the short name (paranext-core, paratext-10-studio, ...). `list` finds
 candidates; `measure` gives both effort measures for the ones you pick; `authors` shows who runs
@@ -140,6 +143,11 @@ def resolve(token, repos):
     return matches[0], int(num)
 
 
+def repo_list(value):
+    # "paranext-core,paratext-10-studio" -> ["paranext/paranext-core", "paranext/paratext-10-studio"]
+    return [r if "/" in r else f"paranext/{r}" for r in (x.strip() for x in value.split(",")) if r]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list", "measure", "authors"])
@@ -147,10 +155,13 @@ def main():
     ap.add_argument("prs", nargs="*", help="for measure: repo#number ...")
     default_since = (datetime.date.today() - datetime.timedelta(days=213)).isoformat()
     ap.add_argument("--since", default=default_since, help="merged on or after (default: about 7 months ago)")
-    ap.add_argument("--repos", nargs="+", default=DEFAULT_REPOS)
+    # One comma-separated value per flag, so a list of repos can't swallow the positional arguments.
+    ap.add_argument("--repos", type=repo_list, action="extend", default=None,
+                    help="comma-separated repos (default: the four Paratext 10 repos)")
     ap.add_argument("--min-lines", type=int, default=1500, help="for list: minimum additions+deletions")
     ap.add_argument("--grep", default=None, help="for list: only titles matching this regex")
-    args = ap.parse_args()
+    args = ap.parse_intermixed_args()
+    args.repos = args.repos or DEFAULT_REPOS
     os.makedirs(args.cache_dir, exist_ok=True)
 
     if args.command == "list":

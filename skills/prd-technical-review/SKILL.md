@@ -81,6 +81,7 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      there.
    - **Extract it:**
      `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/extract_artifact.py" <file> <round>/prd/extracted --unzip`.
+     The PRD's text lands in `<round>/prd/extracted/prd-text.txt`.
    - **Render the P10 mockup:**
      `NODE_PATH=<paranext-core>/node_modules node "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/render_sketch.cjs" <round>/prd/extracted/site <round>/prd/shots`.
      It lists the other pickers (role, layout mode); rerun with `--set <id>=<value>`, using the

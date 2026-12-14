@@ -3,8 +3,9 @@
 
 Bet-pitch and shaping pages build their text in JavaScript, so the visible-text export (.md) is
 nearly empty. The HTML download (or the .zip, which adds the design sketch) holds everything as
-script data. This writes each inline <script> to its own file for reading, prints the visible
-text, and for a .zip lists the design-sketch bundles that can be searched with --grep.
+script data. This writes each inline <script> to its own file for reading, saves the visible text
+to OUT_DIR/prd-text.txt, and for a .zip lists the design-sketch bundles that can be searched with
+--grep.
 
 Usage:
   python3 extract_artifact.py PATH.html|PATH.zip OUT_DIR [--grep TEXT ...]
@@ -89,7 +90,11 @@ def main():
         with open(target, "w", encoding="utf-8") as f:
             f.write(body)
         print(f"script {i}: {len(body):>8} chars -> {target}")
-    print("\n--- visible text ---\n" + visible_text(page))
+    text = visible_text(page)
+    text_path = os.path.join(args.out_dir, "prd-text.txt")
+    with open(text_path, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+    print(f"visible text: {text.count(chr(10)) + 1} lines -> {text_path}")
 
     if bundles:
         print("\n--- design-sketch bundles (largest first) ---")
