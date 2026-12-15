@@ -149,7 +149,15 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
    - check that the sizes agree: the as-designed size minus the savings of the cuts a scope uses
      should roughly match that scope's own size.
 8. **Hand over** a summary of the findings (the verdict, then each item in a line) and the paths
-   to the full files. Don't paste the whole message or table.
+   to the full files. Don't paste the whole message or table. The summary is for the reviewer,
+   who may not know the bet's domain:
+   - define each term from outside Paratext 10 (a data set, an organization, an outside tool, a
+     file format) in a few words the first time it appears;
+   - for a concern that describes a mechanism (how data flows, why something fails), add one
+     concrete example.
+
+   This applies to the summary only. The APM message keeps its word targets and its reader's
+   vocabulary.
 
 ## Sizing
 
