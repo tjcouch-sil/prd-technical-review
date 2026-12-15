@@ -44,7 +44,7 @@ goes in the round's notes.
 
 ```
 review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-history, beside the code checkouts
-  feedback-tracker.md                # every item raised: round raised, status each round
+  feedback-tracker.md                # every item raised: its message number, round raised, status each round
   round-<n>-<yyyy-mm-dd>/
     prd/                             # the artifact as received, extracted/, shots/
     jira.md                          # snapshot of the SHAPE item
@@ -54,8 +54,22 @@ review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-histor
 ```
 
 **A later round** starts from the previous one. Diff the PRD and the Jira item against the previous
-round, walk the tracker, and investigate only what changed. Its APM message has three parts:
-**Addressed** (one line each), **Still open**, and **New**.
+round, walk the tracker, and investigate only what changed.
+
+**Numbers last across rounds.** A number means the same item in every round, so readers can follow
+it from one round to the next:
+
+- Keep each earlier item's number. Give it a short line: `Resolved: …` when the PRD dealt with it,
+  or its update when it's still open (an adjusted estimate, say). Leave it out only when nothing
+  about it is worth a line, and never reuse its number.
+- Number new items after the highest number the section has used in any round. Unclear things
+  share the technical concerns' sequence (see [The APM message](#the-apm-message)).
+- Open each section with a one- or two-sentence italic note on what changed since the previous
+  round and what didn't. Do the same under the implementer notes' header and under **Open
+  technical questions**.
+- In the implementer notes, a row keeps its number too. Drop a row the PRD now covers (its
+  Rabbit holes, say) and say so in the italic note, without renumbering the rows after it.
+- Record each item's message number in `feedback-tracker.md`.
 
 ## Inputs
 
@@ -127,6 +141,11 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      or more each, or a whole feature), and include them in the target design you size. These
      are easy to miss, because the PRD's lists and "What changes" are where people check that the
      bet is done. Leave small design details in the notes.
+   - **The P10 mockup may show nice-to-haves.** Nothing requires it to show only must-haves. A
+     mockup feature that matches a nice-to-have is sized with the nice-to-haves, not raised, even
+     when the decision log says it was taken out of the mockup.
+   - **A route is cheap only if the code supports it.** When an estimate assumes an existing API
+     or command, cite it, and say so when nothing uses it that way yet.
    - **Related Jira tickets.** When a ticket overlaps something the review already raises, link it
      to the SHAPE item as "relates to" and list the links in the notes; everything on the SHAPE
      item carries over to the build's work items. Don't go looking for tickets to link. Mention a
@@ -159,6 +178,8 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      its own labelled line and raise it. Read the code it would port or extend (Paratext 9's
      version, or Paratext 10's nearest feature) before giving it a number.
    - Size nothing else.
+   - Size the design as drawn. When a cheaper way would meet the same must-have, offer it as an
+     alternative with its own size; never word it as if the design will change to it.
 2. **Find comparables.** Split the work into pieces and find comparable merged PRs:
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/calibrate_prs.py" list|measure|authors <cache-dir> …`
    (run `--help`).
@@ -182,16 +203,17 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 6. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
    feature as useful as possible, each with its working days, and recommend one. Check the PRD's
    own fallback first (e.g. "If it can't all fit, … ship first"); it's often the answer. Put the
-   options in the notes and the recommended scope in the Size item.
+   options in the notes and the recommended scope in the Size section.
 
 ## The APM message
 
-Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, each holding
-only items that pass its test:
+Header: `Technical Review on <PRD title> — <reviewer>, <date>`. When the APM asked the reviewer
+questions, answer them first, in a short paragraph under the header. Then these sections, each
+holding only items that pass its test:
 
 | Section | An item belongs here when… |
 | --- | --- |
-| **Size vs appetite** | always: the verdict, the builders and their capacity in working days, and a most-likely size and range in working days against it. When it doesn't fit, also the scope that does (see Sizing) |
+| **Size vs appetite** | always: one unnumbered paragraph with the verdict, the builders and their capacity in working days, and a most-likely size and range in working days against it. When it doesn't fit, also the scope that does (see Sizing). It needs no anchor: it always answers the PRD's Appetite |
 | **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
 | **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
@@ -200,8 +222,8 @@ The best cut candidates are large, self-contained, risky and non-essential. A ty
 design element that needs new platform support: explain it at length as a technical concern, and
 list it briefly as a cut that names that concern. A cut doesn't need all four traits.
 
-**Every item ends with an anchor:** a line starting `**Anchor:**` that points to one place in the
-PRD. Open technical questions in the implementer notes carry one too (see
+**Every item ends with an anchor** (except Size, above): a line starting `**Anchor:**` that points
+to one place in the PRD. Open technical questions in the implementer notes carry one too (see
 [The implementer notes](#the-implementer-notes)). Use the highest place that has applicable text to
 quote, in this order: the PRD tab from top to bottom, except its Human decision log; then the other
 tabs from left to right, skipping the Paratext 9 tab unless it's the only place; then the Human
@@ -264,11 +286,13 @@ PRD. Easy ones go in the notes.
 
 ## Writing both messages
 
-- Number every list. Unclear things continue the technical concerns' numbering.
-- Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. Be concise,
+- Number every list except Size. Unclear things continue the technical concerns' numbering, and
+  numbers last across rounds (see [Reviews and rounds](#reviews-and-rounds)).
+- Aim for about 30–80 words per APM item, 40–100 for Size, and 5–40 per table cell. A
+  `Resolved:` line needs only a sentence. Be concise,
   but say enough that the reader follows without the code.
 - Quote the PRD and give the highest place it appears: "(a must-have)", "(Shaped solution)",
-  "(What changes)", and end each APM item with its **Anchor:** line. Name sources precisely: "the
+  "(What changes)", and end each APM item except Size with its **Anchor:** line. Name sources precisely: "the
   P10 mockup", not "the mockup".
 - State the consequence: what the user would see, or what can't be done.
 - When a technical fact clashes with the design, lay both side by side. Leave the call to the APM.
@@ -290,6 +314,9 @@ was left out, and why.
 | Taking commit "active days" as effort for everyone | Anchor on how the implementer works |
 | Calling a PRD change impossible from Paratext 9 behavior | Read what Paratext 10 does today first |
 | Calling a spec gap a "contradiction" | Only call it a contradiction when the PRD states the opposite |
+| Raising a nice-to-have because the P10 mockup shows it | The mockup may show nice-to-haves; size them separately |
+| Renumbering items in a later round | Keep earlier numbers; new items continue after the highest |
+| Wording a cheaper route as the plan | Size the design as drawn; offer the cheaper route as an alternative |
 | "The platform can't do X" | Say what part it can do, what part it can't, the cost and the alternative |
 | Reading working trees on feature branches | `git show origin/<default>:<path>` |
 | Missing the closed-source backend | Read `paratext-10-studio/repo-patches/paranext-core.patch` |
