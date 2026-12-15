@@ -1,9 +1,9 @@
 # prd-technical-review
 
 A Claude Code plugin for the Paratext 10 Tech Lead's review of a shaped PRD (a `SHAPE` bet). It
-answers three questions for the Roadmap Shaping Team: does the work fit its appetite, what is
+answers three questions for the bet's Associate Product Manager (APM): does the work fit its appetite, what is
 technically infeasible or exceptionally hard, and what is too unclear to build. It drafts a short
-message for the team and a rabbit-holes table for the implementers, and keeps each round of the
+message for the APM and a rabbit-holes table for the implementers, and keeps each round of the
 review (PRD snapshot, notes, messages) in its own folder with a tracker of every item raised.
 
 - `skills/prd-technical-review/SKILL.md`: the workflow and the shape of the message

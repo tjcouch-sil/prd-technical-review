@@ -10,7 +10,7 @@
 // PNG per entry in its "Look at" list. Controls are found by what they do, not by id, because the
 // page generator renames them between versions. It prints the other pickers it finds (role, layout
 // mode, design options) with their values; rerun with --set to render the screens for another
-// role or mode, e.g. --set rolePick=translator. Pages without a "Look at" list get one screenshot
+// role or mode, e.g. --set rolePick=Administrator (use the values it prints). Pages without a "Look at" list get one screenshot
 // per tab instead.
 const http = require('http');
 const fs = require('fs');
@@ -40,6 +40,43 @@ async function pickers(page) {
       options: [...s.options].map((o) => [o.value, o.textContent.trim()]),
     };
   }));
+}
+
+// Sketches often leave Hebrew and Greek to the system's serif or sans fonts. A machine without
+// fonts for those scripts (common on Linux) then draws boxes, so append web fonts that cover them
+// to the font stack of every element holding such text. Where the system has a font, it still wins.
+const FALLBACK_FONTS_CSS =
+  'https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap';
+const FALLBACK_FAMILIES = '"Noto Serif Hebrew", "Noto Serif"';
+
+async function addScriptFallbackFonts(page) {
+  for (const frame of page.frames()) {
+    try {
+      await frame.evaluate(
+        async ({ css, families }) => {
+          if (!document.getElementById('render-sketch-fallback-fonts')) {
+            const link = document.createElement('link');
+            link.id = 'render-sketch-fallback-fonts';
+            link.rel = 'stylesheet';
+            link.href = css;
+            document.head.appendChild(link);
+          }
+          const scripts = /[Ͱ-Ͽ֐-׿ἀ-῿יִ-ﭏ]/;
+          for (const el of document.querySelectorAll('body *')) {
+            const ownText = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('');
+            if (!scripts.test(ownText)) continue;
+            const stack = getComputedStyle(el).fontFamily;
+            if (!stack.includes('Noto Serif Hebrew')) el.style.fontFamily = `${stack}, ${families}`;
+          }
+          await document.fonts.ready;
+        },
+        { css: FALLBACK_FONTS_CSS, families: FALLBACK_FAMILIES },
+      );
+    } catch {
+      // A frame that navigated or detached mid-run has nothing to fix.
+    }
+  }
+  await page.waitForTimeout(500);
 }
 
 async function main() {
@@ -78,6 +115,7 @@ async function main() {
         if (tabs[i]) await tabs[i].click();
         await page.waitForTimeout(2000);
         const target = path.join(outDir, `tab-${i}.png`);
+        await addScriptFallbackFonts(page);
         await page.screenshot({ path: target, fullPage: true });
         console.log(target);
       }
@@ -95,6 +133,7 @@ async function main() {
     for (const [value, label] of viewPicker.options) {
       await page.selectOption(viewPicker.id ? `#${viewPicker.id}` : 'select', value);
       await page.waitForTimeout(1500);
+      await addScriptFallbackFonts(page);
       const target = path.join(outDir, `${prefix}${value}.png`);
       await frame.screenshot({ path: target });
       console.log(`${label}: ${target}`);

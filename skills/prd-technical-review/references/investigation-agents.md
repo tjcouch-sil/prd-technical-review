@@ -10,7 +10,7 @@ read-only instructions:
 > READ-ONLY task. Do not modify, check out, stash, commit, build, or run apps in any repo. Read
 > code with `git -C <repo> show <ref>:<path>` and `git -C <repo> grep <pattern> <ref>`. Cite every
 > claim as file:line at the ref you read. Mark anything you could not verify as Unknown or
-> Inferred.
+> Inferred. Never quote a password, key, token or other credential you find; say where it is.
 
 Snapshot `git status --short` in each repo before and after the run; if anything changed, tell
 the user.
@@ -25,8 +25,10 @@ the user.
 > <path>.
 >
 > The one thing I need most: for each behavior, is the logic in ParatextData (reusable by
-> Paratext 10 through the NuGet; give the public class and method) or in the Paratext 9 WinForms
-> assemblies (Paratext/, ParatextBase/; must be ported)?
+> Paratext 10 through the NuGet; give the public class and method) or in another assembly (must
+> be ported)? For logic outside ParatextData, name the assembly, its target framework, whether
+> it's published where Paratext 10 restores packages, what ties it to Paratext 9 (WinForms, HTML
+> output, other UI code), and how many lines of non-UI logic Paratext 10 would need.
 >
 > Investigate: <the behaviors each must-have depends on: what data exists, how it is computed,
 > permission checks, what gets written, error handling, anything localized or stored>. Note the
