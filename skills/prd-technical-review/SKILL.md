@@ -207,9 +207,8 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 
 ## The APM message
 
-Header: `Technical Review on <PRD title> — <reviewer>, <date>`. When the APM asked the reviewer
-questions, answer them first, in a short paragraph under the header. Then these sections, each
-holding only items that pass its test:
+Header: `Technical Review on <PRD title> — <reviewer>, <date>`. Then these sections, in this order,
+each holding only items that pass its test:
 
 | Section | An item belongs here when… |
 | --- | --- |
@@ -217,6 +216,7 @@ holding only items that pass its test:
 | **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
 | **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
+| **Answers to the PRD's questions** | the PRD asks the tech lead or engineering for an answer it needs before deciding: a question "decided with the tech lead", "ask engineering before betting", an effort figure for the RICE scores, an unchecked technical fact behind one of its open points. Number these on their own. The PRD's "Open technical questions" list is different: it names things the builders investigate during the build, so those go in the implementer notes or the notes (see [The implementer notes](#the-implementer-notes)) |
 
 The best cut candidates are large, self-contained, risky and non-essential. A typical example is a
 design element that needs new platform support: explain it at length as a technical concern, and
@@ -250,6 +250,11 @@ Then:
 
 Everything that fits no section goes in the notes: implementation details, easily surmountable
 concerns, and technical open questions that are easy to answer.
+
+**A message from the APM during a review** (the user pastes it and asks you to consider it or
+respond) is a conversation beside the review, not part of the APM message. Print a reply in the chat
+for the user to send. When it changes something the review says, update the round's files and
+`feedback-tracker.md` too.
 
 ## The implementer notes
 
