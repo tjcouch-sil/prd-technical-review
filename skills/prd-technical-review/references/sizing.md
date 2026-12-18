@@ -175,11 +175,10 @@ python3 -I "$S/epic_days.py" <cache-dir> repo#num …               # the featur
 
 Use the feature's TOTAL **share-days**, whoever builds the new bet. Share-days measure the effort
 the comparable took. Commit days count every day with a commit to the feature as a whole day, so
-they overstate a feature built alongside other work. A share-day is a little less than a human
-working day: builders also spend commit-free days testing, prompting and in meetings, so one
-share-day has taken about 1.0–1.3 working days. When the verdict compares a share-day total with
-the builders' capacity in working days, count each working day as about 0.8 share-days. Never
-compare commit days.
+they overstate a feature built alongside other work. Count one share-day as about one working
+day of capacity (up to about 1.2): share-days split each working day across what the builder
+committed to that day, so the reviews, planning and meetings of that day are already inside them.
+Never compare commit days or prompt days.
 
 **One cache for every sizing agent.** Give every sizing and reconciliation agent the same
 `<cache-dir>`, for example `review-notes/calibration-cache/`, so each PR is fetched once. A merged

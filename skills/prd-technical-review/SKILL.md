@@ -225,7 +225,7 @@ the format of `sizing.md`.
    later goes in the notes as a dated revision with its evidence, never a change made because of
    the appetite.
 6. **Give one of three verdicts,** comparing `sizing.md` with the capacity (`sizing.md` is in
-   share-days; count each working day of capacity as about 0.8 share-days, see
+   share-days; count each working day of capacity as about one share-day, see
    `references/sizing.md`):
    - fits as designed;
    - fits only by using flex points;
