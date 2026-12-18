@@ -224,7 +224,9 @@ the format of `sizing.md`.
 5. **Freeze it.** Record `sizing.md`'s hash in the notes, and never edit it. A factual error found
    later goes in the notes as a dated revision with its evidence, never a change made because of
    the appetite.
-6. **Give one of three verdicts,** comparing `sizing.md` with the capacity:
+6. **Give one of three verdicts,** comparing `sizing.md` with the capacity (`sizing.md` is in
+   share-days; count each working day of capacity as about 0.8 share-days, see
+   `references/sizing.md`):
    - fits as designed;
    - fits only by using flex points;
    - doesn't fit even then.
