@@ -52,7 +52,8 @@ review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-histor
     jira.md                          # snapshot of the SHAPE item
     sizing-input/                    # the appetite-free inputs the sizing agent reads
     sizing-removed.md                # what the strip removed; never shown to the sizing agent
-    sizing.md                        # the blind sizing, frozen once written
+    sizing-1.md … sizing-3.md        # three independent blind sizing runs
+    sizing.md                        # the median run or their reconciliation, frozen once written
     notes.md                         # header says which review this round belongs to
     apm-message.md
     implementer-notes.md
@@ -189,36 +190,49 @@ the format of `sizing.md`.
    Jira snapshot into `sizing-input/`, removing the appetite, capacity, developer counts, timing,
    deadlines and story points, and logs each removal in `sizing-removed.md`, outside
    `sizing-input/`. Never put the appetite, the capacity or the schedule in a prompt you write for
-   any sub-agent.
+   any sub-agent, or a bet's size or capacity in a memory index line: sub-agents load the index.
 2. **Check for leaks.** Before the sizing agent starts, run the leak grep over `sizing-input/`.
    Remove each hit that gives away the appetite, capacity or timing, and log the hits you keep.
-3. **Size in a fresh sub-agent.** It reads only `sizing-input/`, the code and the comparables
-   tools, and writes `sizing.md`. It:
+3. **Size three times, in fresh sub-agents.** One run varies by about ±15–20% on PRDs that change
+   core behaviour, so three sub-agents size the same inputs independently, into `sizing-1.md`,
+   `sizing-2.md` and `sizing-3.md`, sharing one comparables cache. Each reads only
+   `sizing-input/`, the code and the comparables tools, ignores any size it remembers for the bet,
+   and:
    - sizes only the listed must-haves, built the way the target design shows them. Nice-to-haves,
      mockup work no must-have covers and missing platform work each get a labelled line outside
      the total; ramp-up for someone new to Paratext 10 is a visible part of it;
+   - sizes a fix to a cited bug or ticket only where a must-have's words need it; other cited bugs
+     and answers to open questions get labelled lines outside the total;
    - classes each part as **additive** or **changes existing core behaviour** (modifies code
      existing features rely on), and backs each core part with its blast radius: the features,
      modes, callers, extensions and data paths that rely on that code, with file:line;
    - sizes a core part as the change plus the work to keep each blast-radius item working. For
      each risk it flags, it sizes the expensive branch unless the code shows the cheap branch holds
      for every item. "A mechanism exists" is not enough;
-   - sizes an additive part from comparable features, measured as a whole with `epic_days.py`
-     (share-days for someone who runs several PRs at once, commit days for someone who doesn't);
+   - sizes an additive part from comparable features, measured as a whole in share-days with
+     `epic_days.py`, whoever builds the bet. A bug whose root cause it can't find in the code gets a
+     1–2 day diagnosis line, not the worst-case fix;
    - states a number for every unmeasurable target ("quickly", "smoothly"), with a stricter
      reading in the range;
    - digs into the code as much as it needs, and adds no multipliers and no flat pad;
    - gives a most-likely total and a range (not the sum of every part's extremes), the flex points
      (the costliest parts of the target design that could be simplified while still meeting a
      must-have, with rough savings), and no fit verdict.
-4. **Freeze it.** Record `sizing.md`'s hash in the notes, and never edit it. A factual error found
+4. **Take the median.** When the largest of the three totals is at most 1.3 times the smallest,
+   copy the median run to `sizing.md` with the three totals and the spread. Otherwise a
+   reconciliation sub-agent, which never sees the appetite either, settles each part the runs
+   differ on against the code and writes `sizing.md`.
+5. **Freeze it.** Record `sizing.md`'s hash in the notes, and never edit it. A factual error found
    later goes in the notes as a dated revision with its evidence, never a change made because of
    the appetite.
-5. **Give one of three verdicts,** comparing `sizing.md` with the capacity:
+6. **Give one of three verdicts,** comparing `sizing.md` with the capacity:
    - fits as designed;
    - fits only by using flex points;
    - doesn't fit even then.
-6. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
+
+   An all-additive sizing tends to run high when the PRD leaves the design open. When that alone
+   decides "doesn't fit", say so and look at the flex points.
+7. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
    feature as useful as possible, each with its working days, and recommend one. Check the PRD's
    own fallback first (e.g. "If it can't all fit, … ship first"); it's often the answer. Put the
    options in the notes and the recommended scope in the Size section.
@@ -331,7 +345,10 @@ was left out, and why.
 | Summing every piece's high end | Give a most-likely total and a range |
 | Anchoring on the appetite | Size blind: a fresh sub-agent sizes the appetite-free copy, and only the verdict compares |
 | Pricing a named core risk as an ordinary piece | Size the change plus keeping each blast-radius item working, on the expensive branch unless the code shows the cheap one holds for every item |
-| Taking commit "active days" as effort for everyone | Anchor on how the implementer works |
+| Trusting one sizing run | Size three times and take the median; reconcile when the totals differ by more than ×1.3 |
+| Measuring comparables in commit or "active" days | Use the comparable feature's share-days, whoever builds the bet |
+| Sizing every bug the PRD cites | Size a fix only where a must-have's words need it; list the rest outside the total |
+| Putting a bet's size or capacity in a memory index line | Keep them in the review notes; sub-agents load the index, so the blind sizing would see them |
 | Calling a PRD change impossible from Paratext 9 behavior | Read what Paratext 10 does today first |
 | Calling a spec gap a "contradiction" | Only call it a contradiction when the PRD states the opposite |
 | Raising a nice-to-have because the P10 mockup shows it | The mockup may show nice-to-haves; size them separately |

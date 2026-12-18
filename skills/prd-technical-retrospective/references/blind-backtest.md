@@ -10,8 +10,9 @@ the day before the build started. Compare three numbers: the original prediction
 | close | off | the original was partly **luck**, or the review knew something the PRD doesn't say (record what) |
 | close | close | the method holds for this class of bet |
 
-Run-to-run noise was about ±5% across repeats; treat differences under ~10% as noise. One backtest per bet;
-repeat once only when a change hinges on it.
+One sizing run varies by about ±15–20% on bets that change core behaviour; the skill's three-run median
+narrows that. Treat differences under ~15% as noise. One backtest per bet; repeat once only when a change
+hinges on it.
 
 ## Setup
 

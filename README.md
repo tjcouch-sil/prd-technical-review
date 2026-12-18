@@ -12,17 +12,17 @@ with a tracker of every item raised.
 - `skills/prd-technical-review/SKILL.md`: the workflow and the shape of the message
 - `skills/prd-technical-review/references/investigation-agents.md`: prompts for the two
   read-only investigation agents (Paratext 9 source, Paratext 10 repos)
-- `skills/prd-technical-review/references/sizing.md`: the blind sizing step (strip the appetite,
-  leak grep, a fresh sizing agent)
+- `skills/prd-technical-review/references/sizing.md`: the blind sizing: stripping the appetite,
+  the leak grep, three sizing runs and their median, the sizing rules and the format of `sizing.md`
 - `skills/prd-technical-review/scripts/extract_artifact.py`: pulls the PRD text out of a
   downloaded artifact (.html or .zip), unpacks the design sketch, and searches it
 - `skills/prd-technical-review/scripts/render_sketch.cjs`: screenshots every screen of the
   design sketch (needs Playwright, which paranext-core has)
 - `skills/prd-technical-review/references/examples.md`: sample items, and what was left out and why
-- `skills/prd-technical-review/scripts/calibrate_prs.py`: measures how long comparable merged
-  PRs took (active days and shared days) to calibrate the size estimate
-- `skills/prd-technical-review/scripts/epic_days.py`: measures a whole feature or epic (all its
-  PRs) in share-days from `calibrate_prs.py`'s cache
+- `skills/prd-technical-review/scripts/calibrate_prs.py`: finds comparable merged PRs and
+  measures how long each took (active days and shared days)
+- `skills/prd-technical-review/scripts/epic_days.py`: measures a comparable feature as a whole,
+  across all its PRs, in share-days
 
 **prd-technical-retrospective** runs after the bet is built. It reconstructs what was delivered
 and what it cost, scores the review's size, verdict, concerns, cuts and unclear things against

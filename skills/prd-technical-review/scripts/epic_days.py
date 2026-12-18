@@ -16,9 +16,9 @@ committed to in the window, which the split needs. Closed or open PRs (first att
 be added with the prd-technical-retrospective skill's `add_pr.py`. `repo` is the short name
 (paranext-core, ...).
 
-Prints, per author, the feature's commit days (distinct days with a commit to one of its PRs; use for
-someone who works on one PR at a time) and its share-days (the split; use for someone who runs several
-PRs at once), then totals.
+Prints, per author, the feature's commit days (distinct days with a commit to one of its PRs) and its
+share-days (the split), then totals. Size from the TOTAL share-days, whoever builds the new work: commit
+days count a whole day for any day with a commit, so they overstate a feature built alongside other work.
 
 Known limits: a PR squashed to one commit, or branch history outside the PR, is undercounted. Every
 cached PR counts in the denominator, merge commits and giant branch-merge PRs included, so keep those out
