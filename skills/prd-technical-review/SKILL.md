@@ -18,6 +18,8 @@ It also produces a short side note for the implementers: the tricky spots found 
 with suggestions. Explore the code deeply enough to answer all of this. Everything else you learn
 goes in the round's notes.
 
+After the bet is built, the prd-technical-retrospective skill scores this review against what was delivered.
+
 ## Reading the PRD
 
 - **The contract:** the must-haves, which the PRD calls "the acceptance test", and the no-gos. If

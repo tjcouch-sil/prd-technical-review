@@ -12,11 +12,19 @@ Usage:
   python3 -I epic_days.py CACHE_DIR repo#num [repo#num ...] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
 
 Run `calibrate_prs.py measure CACHE_DIR <same PRs>` first: it fills the cache with every PR the authors
-committed to in the window, which the split needs. `repo` is the short name (paranext-core, ...).
+committed to in the window, which the split needs. Closed or open PRs (first attempts, stacked PRs) can
+be added with the prd-technical-retrospective skill's `add_pr.py`. `repo` is the short name
+(paranext-core, ...).
 
 Prints, per author, the feature's commit days (distinct days with a commit to one of its PRs) and its
 share-days (the split), then totals. Size from the TOTAL share-days, whoever builds the new work: commit
-days count a whole day for any day with a commit, so they overstate a feature built alongside other work. A PR squashed to one commit, or branch history outside the PR, is undercounted.
+days count a whole day for any day with a commit, so they overstate a feature built alongside other work.
+
+Known limits: a PR squashed to one commit, or branch history outside the PR, is undercounted. Every
+cached PR counts in the denominator, merge commits and giant branch-merge PRs included, so keep those out
+of the cache or the split is diluted. Cache files are keyed by repo name only, so the old
+eten-tech-foundation/scripture-editors and paranext/scripture-editors share `scripture-editors#N`; check
+their numbers don't collide before mixing old editor PRs.
 """
 
 import argparse
