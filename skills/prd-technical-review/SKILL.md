@@ -216,7 +216,7 @@ each holding only items that pass its test:
 | **Possible cuts** | cutting or simplifying it buys real time. Say which kind: a change to a must-have's wording (quote it, and say how it must change), or a simplification of the target design (say what's kept and what the alternative is). When the time saved comes from avoiding a technical concern, keep the cut brief and name the concern |
 | **Technical concerns** | something in the contract or the target design is infeasible, exceptionally hard, loses data, or needs a platform capability Paratext 10 doesn't have; say what's missing, what it costs and what the design should change |
 | **Unclear things** | it passes the check below |
-| **Answers to the PRD's questions** | the PRD asks the tech lead or engineering for an answer it needs before deciding: a question "decided with the tech lead", "ask engineering before betting", an unchecked technical fact behind one of its open points. Say what the code does today before naming any work, so the gap is plain, and say what work a size covers. Number these on their own. Two kinds of question don't belong here. The PRD's "Open technical questions" name things the builders investigate during the build, so they go in the implementer notes or the notes (see [The implementer notes](#the-implementer-notes)). Its request for effort figures for RICE scores is met by the effort per "What changes" item in the notes (Review 2 gives the final figures) |
+| **Answers to the PRD's questions** | the PRD asks the tech lead or engineering for an answer it needs before deciding: a question "decided with the tech lead", "ask engineering before betting", an unchecked technical fact behind one of its open points. Say what the code does today before naming any work, so the gap is plain; say what work a size covers, and whether the Size section already counts it. Number these on their own, and let each stand alone: never point to another answer by its number ("see answer 1"); say what it says. Two kinds of question don't belong here. The PRD's "Open technical questions" name things the builders investigate during the build, so they go in the implementer notes or the notes (see [The implementer notes](#the-implementer-notes)). Its request for effort figures for RICE scores is met by the effort per "What changes" item in the notes (Review 2 gives the final figures) |
 
 The best cut candidates are large, self-contained, risky and non-essential. A typical example is a
 design element that needs new platform support: explain it at length as a technical concern, and
@@ -301,11 +301,10 @@ PRD. Easy ones go in the notes.
   P10 mockup", not "the mockup".
 - State the consequence: what the user would see, or what can't be done.
 - When a technical fact clashes with the design, lay both side by side. Leave the call to the APM.
-- Don't assume the roadmap. A cut takes something out of the bet, or leaves it in Paratext 9; never
-  say when it will come ("a later cycle", "one more cycle"). The review doesn't know the schedule,
-  and most features get only one PRD, so what a bet leaves out may stay out for a long time.
-- Each item stands on its own. Don't point to another item by its number alone ("see answer 1",
-  "concern 1"): name it ("the technical concern Blocking windows") or say what it says.
+- Don't assume the roadmap. Say what a cut means for this cycle ("stays in Paratext 9 for this
+  cycle"), but never when it will come later ("a later cycle", "one more cycle"). The review doesn't
+  know the schedule, and most features get only one PRD, so what a bet leaves out may stay out for a
+  long time.
 - Write natural sentences, not fragments.
 
 [references/examples.md](references/examples.md) has items from a real review, and a list of what
