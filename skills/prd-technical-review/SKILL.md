@@ -48,6 +48,10 @@ review-notes/<shape-key>-<prd-slug>/ # e.g. review-notes/shape-37-version-histor
   round-<n>-<yyyy-mm-dd>/
     prd/                             # the artifact as received, extracted/, shots/
     jira.md                          # snapshot of the SHAPE item
+    sizing-input/                    # the appetite-free inputs the sizing agent reads
+    sizing-removed.md                # what the strip removed; never shown to the sizing agent
+    sizing-1.md … sizing-3.md        # three independent blind sizing runs
+    sizing.md                        # the median run or their reconciliation, frozen once written
     notes.md                         # header says which review this round belongs to
     apm-message.md
     implementer-notes.md
@@ -113,13 +117,15 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      appetite from the PRD version under review (its header). The Jira item may already reflect a
      newer version of the PRD: if its appetite or scope disagrees with the PRD you're reviewing,
      say so and ask the user which applies. Don't adopt the Jira value.
+   - **Strip the appetite** into `sizing-input/` (see [Sizing](#sizing), step 1).
 2. **Set up the code.** Find the sibling checkouts: paranext-core, paratext-10-studio,
    paratext-bible-internal-extensions, paratext-bible-extensions, and Paratext for Paratext 9.
    `git fetch` each, and read `origin/<default>` only. Take the Paratext 9 ref from
    paranext-core's `ParatextPackageVersion`.
 3. **Investigate.** Dispatch the two agents in
    [references/investigation-agents.md](references/investigation-agents.md) in parallel. If you
-   can't dispatch agents, do both investigations yourself.
+   can't dispatch agents, do both investigations yourself. Give them the appetite-free PRD
+   (`sizing-input/prd.md`), and save their reports in `sizing-input/` for the sizing agent.
 4. **Verify before you write.** Re-check against the code every finding that goes in a message,
    and re-check against the PRD and the P10 mockup every claim an agent makes about what the PRD
    or the mockup contains.
@@ -137,10 +143,10 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
      it too, say so, because building it once serves them all.
    - **Sweep the P10 mockup for work no PRD list names.** Open every menu, view option, design
      option and tester task, for every role, and compare each against the must-haves,
-     nice-to-haves, no-gos and "What changes". Size the feature-sized leftovers (about half a day
-     or more each, or a whole feature), and include them in the target design you size. These
-     are easy to miss, because the PRD's lists and "What changes" are where people check that the
-     bet is done. Leave small design details in the notes.
+     nice-to-haves, no-gos and "What changes". List the feature-sized leftovers (about half a day
+     or more each, or a whole feature) in `sizing-input/mockup-sweep.md`, for the sizing agent to
+     size. These are easy to miss, because the PRD's lists and "What changes" are where people
+     check that the bet is done. Leave small design details in the notes.
    - **The P10 mockup may show nice-to-haves.** Nothing requires it to show only must-haves. A
      mockup feature that matches a nice-to-have is sized with the nice-to-haves, not raised, even
      when the decision log says it was taken out of the mockup.
@@ -154,7 +160,8 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 5. **Size it.** See [Sizing](#sizing).
 6. **Write the round's notes** (`notes.md`):
    - evidence with file:line;
-   - estimates per piece, and effort per "What changes" item (review 2 needs these for RICE);
+   - the parts table from `sizing.md` (with each part's class and blast radius), its hash, and
+     effort per "What changes" item (review 2 needs these for RICE);
    - answers to the PRD's technical open questions;
    - assumptions;
    - everything left out of the messages, and why.
@@ -172,35 +179,58 @@ If the user doesn't know who builds it, assume one implementer at 2 days a week 
 
 ## Sizing
 
-1. **Size what the PRD asks for:** the must-haves, built the way the target design shows them.
-   - Size the nice-to-haves separately.
-   - When a must-have depends on missing platform work the PRD doesn't mention, size that work as
-     its own labelled line and raise it. Read the code it would port or extend (Paratext 9's
-     version, or Paratext 10's nearest feature) before giving it a number.
-   - Size nothing else.
-   - Size the design as drawn. When a cheaper way would meet the same must-have, offer it as an
-     alternative with its own size; never word it as if the design will change to it.
-2. **Find comparables.** Split the work into pieces and find comparable merged PRs:
-   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/prd-technical-review/scripts/calibrate_prs.py" list|measure|authors <cache-dir> …`
-   (run `--help`).
-   - Anchor on how the implementer works: shared days for someone who runs several PRs at once
-     with AI help, active days for someone who works on one at a time.
-   - Comparables already include their tests and review rounds. Add only a small allowance for
-     integration and fixes.
-   - Show ramp-up for someone new to Paratext 10 as its own visible line.
-   - **Size a port by its logic, then its plumbing.** Count the lines of Paratext 9 logic that must
-     be ported (outside ParatextData), and size porting them separately from the Paratext 10
-     plumbing around them: the API and its types, the write gate, Send/Receive refresh,
-     permissions, tests. Ported logic over public ParatextData is usually small.
-3. **Give a most-likely total and a range.** Adding every piece's low and high ends gives the
-   extreme span, not the expectation.
-4. **Name the flex points:** the costliest parts of the target design that could be simplified
-   while still meeting a must-have, each with its rough savings.
-5. **Give one of three verdicts:**
+Size blind: the size that goes against the appetite comes from a sub-agent that never saw the
+appetite, and only the verdict compares the two.
+[references/sizing.md](references/sizing.md) has the prompts, the leak grep, the sizing rules and
+the format of `sizing.md`.
+
+1. **Strip the appetite.** A stripping sub-agent writes appetite-free copies of the PRD and the
+   Jira snapshot into `sizing-input/`, removing the appetite, capacity, developer counts, timing,
+   deadlines and story points, and logs each removal in `sizing-removed.md`, outside
+   `sizing-input/`. Never put the appetite, the capacity or the schedule in a prompt you write for
+   any sub-agent, or a bet's size or capacity in a memory index line: sub-agents load the index.
+2. **Check for leaks.** Before the sizing agent starts, run the leak grep over `sizing-input/`.
+   Remove each hit that gives away the appetite, capacity or timing, and log the hits you keep.
+3. **Size three times, in fresh sub-agents.** One run varies by about ±15–20% on PRDs that change
+   core behaviour, so three sub-agents size the same inputs independently, into `sizing-1.md`,
+   `sizing-2.md` and `sizing-3.md`, sharing one comparables cache. Each reads only
+   `sizing-input/`, the code and the comparables tools, ignores any size it remembers for the bet,
+   and:
+   - sizes only the listed must-haves, built the way the target design shows them. Nice-to-haves,
+     mockup work no must-have covers and missing platform work each get a labelled line outside
+     the total; ramp-up for someone new to Paratext 10 is a visible part of it;
+   - sizes a fix to a cited bug or ticket only where a must-have's words need it; other cited bugs
+     and answers to open questions get labelled lines outside the total;
+   - classes each part as **additive** or **changes existing core behaviour** (modifies code
+     existing features rely on), and backs each core part with its blast radius: the features,
+     modes, callers, extensions and data paths that rely on that code, with file:line;
+   - sizes a core part as the change plus the work to keep each blast-radius item working. For
+     each risk it flags, it sizes the expensive branch unless the code shows the cheap branch holds
+     for every item. "A mechanism exists" is not enough;
+   - sizes an additive part from comparable features, measured as a whole in share-days with
+     `epic_days.py`, whoever builds the bet. A bug whose root cause it can't find in the code gets a
+     1–2 day diagnosis line, not the worst-case fix;
+   - states a number for every unmeasurable target ("quickly", "smoothly"), with a stricter
+     reading in the range;
+   - digs into the code as much as it needs, and adds no multipliers and no flat pad;
+   - gives a most-likely total and a range (not the sum of every part's extremes), the flex points
+     (the costliest parts of the target design that could be simplified while still meeting a
+     must-have, with rough savings), and no fit verdict.
+4. **Take the median.** When the largest of the three totals is at most 1.3 times the smallest,
+   copy the median run to `sizing.md` with the three totals and the spread. Otherwise a
+   reconciliation sub-agent, which never sees the appetite either, settles each part the runs
+   differ on against the code and writes `sizing.md`.
+5. **Freeze it.** Record `sizing.md`'s hash in the notes, and never edit it. A factual error found
+   later goes in the notes as a dated revision with its evidence, never a change made because of
+   the appetite.
+6. **Give one of three verdicts,** comparing `sizing.md` with the capacity:
    - fits as designed;
    - fits only by using flex points;
    - doesn't fit even then.
-6. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
+
+   An all-additive sizing tends to run high when the PRD leaves the design open. When that alone
+   decides "doesn't fit", say so and look at the flex points.
+7. **When it doesn't fit, offer scope options.** Give two or three named scopes that keep the
    feature as useful as possible, each with its working days, and recommend one. Check the PRD's
    own fallback first (e.g. "If it can't all fit, … ship first"); it's often the answer. Put the
    options in the notes and the recommended scope in the Size section.
@@ -330,7 +360,12 @@ was left out, and why.
 | Treating the target design as the acceptance test | Size against it; grade fit on the must-haves |
 | Sizing work the PRD doesn't ask for | Size the must-haves as designed; label prerequisite platform work separately |
 | Summing every piece's high end | Give a most-likely total and a range |
-| Taking commit "active days" as effort for everyone | Anchor on how the implementer works |
+| Anchoring on the appetite | Size blind: a fresh sub-agent sizes the appetite-free copy, and only the verdict compares |
+| Pricing a named core risk as an ordinary piece | Size the change plus keeping each blast-radius item working, on the expensive branch unless the code shows the cheap one holds for every item |
+| Trusting one sizing run | Size three times and take the median; reconcile when the totals differ by more than ×1.3 |
+| Measuring comparables in commit or "active" days | Use the comparable feature's share-days, whoever builds the bet |
+| Sizing every bug the PRD cites | Size a fix only where a must-have's words need it; list the rest outside the total |
+| Putting a bet's size or capacity in a memory index line | Keep them in the review notes; sub-agents load the index, so the blind sizing would see them |
 | Calling a PRD change impossible from Paratext 9 behavior | Read what Paratext 10 does today first |
 | Calling a spec gap a "contradiction" | Only call it a contradiction when the PRD states the opposite |
 | Raising a nice-to-have because the P10 mockup shows it | The mockup may show nice-to-haves; size them separately |

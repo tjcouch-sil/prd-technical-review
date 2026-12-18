@@ -68,14 +68,21 @@ def gh_json(args, attempts=4):
     return items
 
 
+def write_json(path, data):
+    """Write atomically, so another agent sharing the cache never reads a half-written file."""
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f)
+    os.replace(tmp, path)
+
+
 def merged_prs(cache, repo, since):
     path = os.path.join(cache, f"prs-{repo.replace('/', '_')}-{since}.json")
     if not os.path.exists(path):
         prs = gh_json(["pr", "list", "-R", repo, "--state", "merged", "--search", f"merged:>={since}",
                        "--limit", "2000", "--json",
                        "number,title,author,createdAt,mergedAt,additions,deletions,changedFiles"])
-        with open(path, "w") as f:
-            json.dump(prs, f)
+        write_json(path, prs)
     with open(path) as f:
         return json.load(f)
 
@@ -84,8 +91,7 @@ def cached(cache, kind, repo, number):
     path = os.path.join(cache, f"{kind}-{repo.replace('/', '_')}-{number}.json")
     if not os.path.exists(path):
         data = gh_json(["api", "--paginate", f"repos/{repo}/pulls/{number}/{kind}?per_page=100"])
-        with open(path, "w") as f:
-            json.dump(data, f)
+        write_json(path, data)
     with open(path) as f:
         return json.load(f)
 
