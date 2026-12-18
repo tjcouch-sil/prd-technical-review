@@ -232,6 +232,13 @@ eats most of the saving rarely is. For example, opening a dialog as a floating w
 platform work, but hiding its × while there are unsaved changes costs about ½ day that a real close
 veto would later replace.
 
+Suggest where each cut could land in the PRD; where it goes is the APM's call. A cut feature usually
+fits as a nice-to-have that keeps its detail: its "What changes" row stays, marked as a
+nice-to-have, and the P10 mockup can keep showing it, so the team can still build it if the
+must-haves finish early. A no-go fits only something ruled out technically or no longer wanted. A
+simplification of the target design usually replaces the old design in the Shaped solution, "What
+changes" and the P10 mockup.
+
 **Every item ends with an anchor** (except Size, above): a line starting `**Anchor:**` that points
 to one place in the PRD. Open technical questions in the implementer notes carry one too (see
 [The implementer notes](#the-implementer-notes)). Use the highest place that has applicable text to
