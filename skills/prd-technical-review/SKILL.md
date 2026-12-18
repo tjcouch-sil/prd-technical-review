@@ -222,6 +222,16 @@ The best cut candidates are large, self-contained, risky and non-essential. A ty
 design element that needs new platform support: explain it at length as a technical concern, and
 list it briefly as a cut that names that concern. A cut doesn't need all four traits.
 
+Also weigh what a cut leaves behind. When the part that's kept is one the full version builds on,
+the cut only defers work. When the cut needs a stopgap instead, such as an interim screen, a second
+code path, a "do this in Paratext 9" message, or a workaround for a problem the cut itself causes,
+that stopgap is thrown away if the team gets to the cut item after all. Name the stopgap in the cut,
+and give its days and the saving net of them. This is one more trait to weigh with the four above,
+not one that outranks them: a large, risky cut can be worth a small stopgap, while a stopgap that
+eats most of the saving rarely is. For example, opening a dialog as a floating window saves
+platform work, but hiding its × while there are unsaved changes costs about ½ day that a real close
+veto would later replace.
+
 **Every item ends with an anchor** (except Size, above): a line starting `**Anchor:**` that points
 to one place in the PRD. Open technical questions in the implementer notes carry one too (see
 [The implementer notes](#the-implementer-notes)). Use the highest place that has applicable text to
