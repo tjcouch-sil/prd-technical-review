@@ -115,12 +115,13 @@ Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` 
      them one.
    - Size mockup-sweep work with the must-have whose design shows it. Work no must-have covers is a
      labelled line outside the must-have total, like the nice-to-haves.
-   - A "What changes" row marked kept or planned counts only where a must-have's words need it. A
-     must-have that "replaces" an old feature doesn't bring in every part of that feature. Put the
-     rest on a labelled line, and ask the APM in the review whether it is meant as a must-have.
-   - **Cited bugs and tickets:** size a fix to a bug or ticket the PRD cites only where a
-     must-have's words need it. Other cited bugs, and answers to the PRD's open questions, go on
-     labelled lines outside the total.
+   - **Scope questions.** The target design and the tickets a PRD cites often show more than the
+     must-haves name, on purpose. Size small details with the must-have they belong to. When
+     something that would move the total a lot (several days, or more than about a tenth of it)
+     isn't clearly a must-have, such as a What changes row no must-have names, a list of cited
+     bugs, or a "replaces X" that could mean all of X, size without it unless it is very likely
+     meant as one. Either way, list it under "Scope questions" in `sizing.md` with its days, so the
+     review can ask the APM.
    - Missing platform work a must-have depends on is its own labelled line. Read the code it
      would port or extend (Paratext 9's version, or Paratext 10's nearest feature) before giving
      it a number.
@@ -205,9 +206,11 @@ keeps what was already fetched.
 6. The most-likely total and range for the must-haves.
 7. Labelled lines outside the total: nice-to-haves, mockup work no must-have covers, missing
    platform work.
-8. Flex points, cheaper alternatives, and effort per "What changes" item.
-9. Open points.
-10. In a reconciliation only: each part the runs differed on, the three readings, the one kept,
+8. Scope questions: each large item that may or may not be meant as a must-have, its days, and
+   whether the total includes it.
+9. Flex points, cheaper alternatives, and effort per "What changes" item.
+10. Open points.
+11. In a reconciliation only: each part the runs differed on, the three readings, the one kept,
     and its evidence.
 
 ## 4. One number from three runs

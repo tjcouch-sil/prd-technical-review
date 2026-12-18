@@ -199,8 +199,9 @@ the format of `sizing.md`.
    - sizes only the listed must-haves, built the way the target design shows them. Nice-to-haves,
      mockup work no must-have covers and missing platform work each get a labelled line outside
      the total; ramp-up for someone new to Paratext 10 is a visible part of it;
-   - sizes a fix to a cited bug or ticket only where a must-have's words need it; other cited bugs
-     and answers to open questions get labelled lines outside the total;
+   - lists large items that may or may not be meant as must-haves (a What changes row no
+     must-have names, cited bugs, "replaces X") as scope questions with their days, sized out
+     unless very likely meant as must-haves, so the review can ask the APM;
    - classes each part as **additive** or **changes existing core behaviour** (modifies code
      existing features rely on), and backs each core part with its blast radius: the features,
      modes, callers, extensions and data paths that rely on that code, with file:line;
