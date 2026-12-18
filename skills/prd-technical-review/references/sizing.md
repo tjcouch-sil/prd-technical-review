@@ -115,6 +115,9 @@ Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` 
      them one.
    - Size mockup-sweep work with the must-have whose design shows it. Work no must-have covers is a
      labelled line outside the must-have total, like the nice-to-haves.
+   - A "What changes" row marked kept or planned counts only where a must-have's words need it. A
+     must-have that "replaces" an old feature doesn't bring in every part of that feature. Put the
+     rest on a labelled line, and ask the APM in the review whether it is meant as a must-have.
    - **Cited bugs and tickets:** size a fix to a bug or ticket the PRD cites only where a
      must-have's words need it. Other cited bugs, and answers to the PRD's open questions, go on
      labelled lines outside the total.
@@ -171,7 +174,9 @@ python3 -I "$S/epic_days.py" <cache-dir> repo#num …               # the featur
 
 Use the feature's TOTAL **share-days**, whoever builds the new bet. Share-days measure the effort
 the comparable took. Commit days count every day with a commit to the feature as a whole day, so
-they overstate a feature built alongside other work.
+they overstate a feature built alongside other work. Share-days track the developers' human
+working days closely (about 0.7–1.1 of them), so compare a share-day total directly with the
+builders' capacity in working days; never compare commit days.
 
 **One cache for every sizing agent.** Give every sizing and reconciliation agent the same
 `<cache-dir>`, for example `review-notes/calibration-cache/`, so each PR is fetched once. A merged
