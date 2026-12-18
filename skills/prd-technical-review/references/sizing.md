@@ -9,7 +9,7 @@ reasons:
 - **Core changes cost what they touch.** A change to code other features rely on costs the change
   plus keeping each of those features working. Pricing it as an ordinary piece leaves that work out.
 
-Four steps, in order. The first three never see the appetite; only the last one compares.
+Five steps, in order. Only the last one compares the size with the appetite.
 
 ```
 <round>/
@@ -21,7 +21,10 @@ Four steps, in order. The first three never see the appetite; only the last one 
     agent-*.md           # the investigation agents' reports
     previous-sizing.md   # a later round: the previous round's sizing.md
   sizing-removed.md      # what the strip took out and which leak-grep hits were kept, and why
-  sizing.md              # the sizing agent's output, frozen once written
+  sizing-1.md            # three independent sizing runs (step 3)
+  sizing-2.md
+  sizing-3.md
+  sizing.md              # the median run or the reconciliation (step 4), frozen once written
 ```
 
 ## 1. Strip the appetite (sub-agent, general-purpose)
@@ -66,32 +69,39 @@ over-matches on purpose. It still misses a capacity or timing stated without any
 and Jo build this", "half the team", "before the conference"), so read the PRD's header, its first
 section and its scope fallbacks by eye.
 
-## 3. The sizing agent (sub-agent, general-purpose, fresh context)
+## 3. The sizing agent, three times (sub-agents, general-purpose, fresh contexts)
+
+One sizing run varies by about ±15–20% on PRDs that change core behaviour: one part classed the
+other way, or one must-have read more widely, moves the total. So dispatch the sizing agent three
+times, with the same prompt and a fresh context each, writing `sizing-1.md`, `sizing-2.md` and
+`sizing-3.md`. Step 4 turns the three into one number.
 
 Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` (the plugin root,
-`${CLAUDE_PLUGIN_ROOT}`). Its prompt:
+`${CLAUDE_PLUGIN_ROOT}`), and `<n>` as 1, 2 or 3. Give all three the same `<cache-dir>` (see
+[Comparables](#comparables)). Its prompt:
 
 > You are a tech lead sizing the must-haves of a Paratext 10 PRD. The appetite and any capacity
 > or timing information have been removed from it on purpose. Don't try to infer them, and give
 > no fit verdict: size the must-haves as designed, on their own merits.
 >
-> READ-ONLY on all repos and on GitHub and Jira. Write only `<round>/sizing.md` and your
-> comparables cache `<cache-dir>`. Never quote credentials.
+> READ-ONLY on all repos and on GitHub and Jira. Write only `<round>/sizing-<n>.md` and the
+> shared comparables cache `<cache-dir>`. Never quote credentials.
 >
 > - **Read about the bet only in** `<round>/sizing-input/`: the PRD, the Jira digest, the P10
 >   mockup's screenshots, the mockup-sweep list, the investigation reports, and in a later round
 >   the previous sizing. Don't open the SHAPE item, its tickets, other files under
 >   `review-notes/`, or memory files. If you need a mockup screen that isn't in `shots/`, size
 >   from the PRD text and list the screen as an open point.
+> - **Ignore any size, appetite or capacity you remember for this bet,** including lines in a
+>   memory index loaded into your context. Size only from these inputs and the code.
 > - **Code:** <repos and refs>. Read `origin/<default>` with `git -C <repo> show <ref>:<path>`
 >   and `git -C <repo> grep <pattern> <ref>`, never the working tree. The closed-source backend
 >   is in `paratext-10-studio/repo-patches/paranext-core.patch`.
-> - **Who builds it:** <experience with Paratext 10; whether they run several PRs at once with
->   AI help or one at a time>. Size in working days for that kind of developer.
+> - **Who builds it:** <experience with Paratext 10>. Size in working days for that developer.
 > - **Comparables:** the scripts are in `<plugin>/skills/prd-technical-review/scripts/`. Jira
 >   may be read only to find the PRs of an earlier, comparable feature.
 >
-> Follow the sizing rules in `<this file>` (section "Sizing rules"), write `sizing.md` in the
+> Follow the sizing rules in `<this file>` (section "Sizing rules"), write `sizing-<n>.md` in the
 > format given there, and return under ~300 words: the total and range, the parts table, and the
 > main risks.
 
@@ -105,6 +115,9 @@ Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` 
      them one.
    - Size mockup-sweep work with the must-have whose design shows it. Work no must-have covers is a
      labelled line outside the must-have total, like the nice-to-haves.
+   - **Cited bugs and tickets:** size a fix to a bug or ticket the PRD cites only where a
+     must-have's words need it. Other cited bugs, and answers to the PRD's open questions, go on
+     labelled lines outside the total.
    - Missing platform work a must-have depends on is its own labelled line. Read the code it
      would port or extend (Paratext 9's version, or Paratext 10's nearest feature) before giving
      it a number.
@@ -113,9 +126,10 @@ Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` 
 3. **Classify each part:**
    - **Additive:** new code paths, screens or data that existing features don't depend on.
    - **Changes existing core behaviour:** modifies code that existing features already rely on.
-     For example: the Send/Receive lifecycle, cancel, startup or shutdown, performance targets,
-     the editor's document model or data fidelity, enforcement across existing screens, shared
-     settings semantics, the closed-source patch.
+     For example: the Send/Receive lifecycle, cancel, startup or shutdown, stated performance
+     targets, the editor's document model or data fidelity, enforcement across existing screens,
+     shared settings semantics, the closed-source patch.
+   - A bug fix is not a stated performance target unless the PRD states a time or size to meet.
 
    Back every core part with its **blast radius**: the existing features, modes (Simple and
    Power), callers, extensions and data paths that rely on the code it changes, each with
@@ -125,6 +139,8 @@ Fill in the `<…>` parts, with absolute paths for this file and for `<plugin>` 
      (outside ParatextData), and size porting them separately from the Paratext 10 plumbing
      around them: the API and its types, the write gate, Send/Receive refresh, permissions,
      tests. Ported logic over public ParatextData is usually small.
+   - If a bug's root cause isn't in the code you read, add a 1–2 day diagnosis line instead of
+     pricing the worst-case fix.
 5. **Size a core part as the change plus the work to keep each blast-radius item working:**
    adapting it, checking it, regression-testing it. For each risk you flag on the part, size the
    expensive branch unless the code shows the cheap branch holds for every item in the blast
@@ -153,13 +169,23 @@ python3 -I "$S/calibrate_prs.py" measure <cache-dir> repo#num …   # per PR; al
 python3 -I "$S/epic_days.py" <cache-dir> repo#num …               # the feature as a whole
 ```
 
-Use the feature's TOTAL **share-days** for someone who runs several PRs at once with AI help, and
-its **commit days** for someone who works on one PR at a time. `calibrate_prs.py authors` shows
-which kind an author is.
+Use the feature's TOTAL **share-days**, whoever builds the new bet. Share-days measure the effort
+the comparable took. Commit days count every day with a commit to the feature as a whole day, so
+they overstate a feature built alongside other work.
+
+**One cache for every sizing agent.** Give every sizing and reconciliation agent the same
+`<cache-dir>`, for example `review-notes/calibration-cache/`, so each PR is fetched once. A merged
+PR's commits and files never change, so the cache stays valid across rounds and reviews. The one
+file that ages is the merged-PR list `list` writes (`prs-<repo>-<since>.json`); delete it to see
+PRs merged since. Separate caches make every agent fetch the same PRs, and GitHub's secondary rate
+limit trips when many agents fetch at once. If an agent stalls on it, wait and rerun: the cache
+keeps what was already fetched.
 
 ### The format of `sizing.md`
 
-1. A header: date, round, the inputs read, the builder assumption.
+1. A header: date, round, the inputs read, the builder assumption. In `sizing.md` (step 4), also
+   the three run totals, their spread (largest ÷ smallest), and whether it is the median run or a
+   reconciliation.
 2. The parts table, most expensive first:
 
    | # | Part | Must-have | Class | Likely | Range | Basis | Priced risks |
@@ -169,19 +195,42 @@ which kind an author is.
    risks names each flagged risk and the branch sized, with the code evidence when it's the cheap
    one.
 3. The blast radius of each core part: one line per item, with file:line.
-4. The comparables: feature, PRs, share-days and commit days.
+4. The comparables: feature, PRs and share-days.
 5. The assumed number for each unmeasurable target.
 6. The most-likely total and range for the must-haves.
 7. Labelled lines outside the total: nice-to-haves, mockup work no must-have covers, missing
    platform work.
 8. Flex points, cheaper alternatives, and effort per "What changes" item.
 9. Open points.
+10. In a reconciliation only: each part the runs differed on, the three readings, the one kept,
+    and its evidence.
 
-## 4. Freeze, then the verdict (main agent)
+## 4. One number from three runs
+
+Take the median of the three totals: the middle one.
+
+- **Largest total ÷ smallest is 1.3 or less:** copy the run with the median total to `sizing.md`,
+  and add the three totals and the spread to its header.
+- **More than 1.3:** dispatch a reconciliation sub-agent (general-purpose, fresh context). It never
+  sees the appetite either. Its prompt is the sizing agent's, filled in the same way, with
+  `<round>/sizing.md` as the file it writes and this in place of the first and last paragraphs:
+
+  > You are a tech lead reconciling three independent sizings of a Paratext 10 PRD's
+  > must-haves. The appetite and any capacity or timing information have been removed on
+  > purpose. Don't try to infer them, and give no fit verdict. Besides `sizing-input/`, read
+  > `<round>/sizing-1.md`, `sizing-2.md` and `sizing-3.md`. Line up the parts where they differ:
+  > the class (additive or core), the branch sized for a risk, how a must-have's scope was read,
+  > the comparable used. Settle each one against the code and the PRD's words, following the
+  > sizing rules in `<this file>`, and keep the reading the evidence supports; don't average.
+  >
+  > Write `sizing.md` in the format given there, and return under ~300 words: the total and
+  > range, each difference and how you settled it, and the main risks.
+
+## 5. Freeze, then the verdict (main agent)
 
 1. Record `sha256sum <round>/sizing.md` in `notes.md`.
 2. Only now compare with the appetite and the capacity: give the verdict and the scope options
-   (SKILL.md, Sizing steps 5–6), using the parts and flex points from `sizing.md`.
+   (SKILL.md, Sizing steps 6–7), using the parts and flex points from `sizing.md`.
 3. Never edit `sizing.md`, and don't revise a number because of the appetite. When you find a
    factual error in it (a part sized against code that doesn't say what it assumed), add a dated
    **Sizing revision** to `notes.md`: the part, the old and the new number, and the evidence.

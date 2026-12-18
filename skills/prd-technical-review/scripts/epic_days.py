@@ -14,9 +14,9 @@ Usage:
 Run `calibrate_prs.py measure CACHE_DIR <same PRs>` first: it fills the cache with every PR the authors
 committed to in the window, which the split needs. `repo` is the short name (paranext-core, ...).
 
-Prints, per author, the feature's commit days (distinct days with a commit to one of its PRs; use for
-someone who works on one PR at a time) and its share-days (the split; use for someone who runs several
-PRs at once), then totals. A PR squashed to one commit, or branch history outside the PR, is undercounted.
+Prints, per author, the feature's commit days (distinct days with a commit to one of its PRs) and its
+share-days (the split), then totals. Size from the TOTAL share-days, whoever builds the new work: commit
+days count a whole day for any day with a commit, so they overstate a feature built alongside other work. A PR squashed to one commit, or branch history outside the PR, is undercounted.
 """
 
 import argparse
